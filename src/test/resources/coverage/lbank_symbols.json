@@ -1,0 +1,140 @@
+{
+ "code": 0,
+ "message": "OK",
+ "data": {
+  "symbols": [
+   {
+    "symbol": "BTCUSDT",
+    "baseCcy": "BTC",
+    "quoteCcy": "USDT",
+    "state": "NORMAL",
+    "minQty": "0.001",
+    "maxQty": "1000",
+    "minPrice": "0.01",
+    "maxPrice": "100000000",
+    "precision": "4"
+   },
+   {
+    "symbol": "ETHUSDT",
+    "baseCcy": "ETH",
+    "quoteCcy": "USDT",
+    "state": "NORMAL",
+    "minQty": "0.001",
+    "maxQty": "1000",
+    "minPrice": "0.01",
+    "maxPrice": "100000000",
+    "precision": "4"
+   },
+   {
+    "symbol": "SOLUSDT",
+    "baseCcy": "SOL",
+    "quoteCcy": "USDT",
+    "state": "NORMAL",
+    "minQty": "0.001",
+    "maxQty": "1000",
+    "minPrice": "0.01",
+    "maxPrice": "100000000",
+    "precision": "4"
+   },
+   {
+    "symbol": "XRPUSDT",
+    "baseCcy": "XRP",
+    "quoteCcy": "USDT",
+    "state": "NORMAL",
+    "minQty": "0.001",
+    "maxQty": "1000",
+    "minPrice": "0.01",
+    "maxPrice": "100000000",
+    "precision": "4"
+   },
+   {
+    "symbol": "DOGEUSDT",
+    "baseCcy": "DOGE",
+    "quoteCcy": "USDT",
+    "state": "NORMAL",
+    "minQty": "0.001",
+    "maxQty": "1000",
+    "minPrice": "0.01",
+    "maxPrice": "100000000",
+    "precision": "4"
+   },
+   {
+    "symbol": "TONUSDT",
+    "baseCcy": "TON",
+    "quoteCcy": "USDT",
+    "state": "NORMAL",
+    "minQty": "0.001",
+    "maxQty": "1000",
+    "minPrice": "0.01",
+    "maxPrice": "100000000",
+    "precision": "4"
+   },
+   {
+    "symbol": "TRXUSDT",
+    "baseCcy": "TRX",
+    "quoteCcy": "USDT",
+    "state": "NORMAL",
+    "minQty": "0.001",
+    "maxQty": "1000",
+    "minPrice": "0.01",
+    "maxPrice": "100000000",
+    "precision": "4"
+   },
+   {
+    "symbol": "ADAUSDT",
+    "baseCcy": "ADA",
+    "quoteCcy": "USDT",
+    "state": "NORMAL",
+    "minQty": "0.001",
+    "maxQty": "1000",
+    "minPrice": "0.01",
+    "maxPrice": "100000000",
+    "precision": "4"
+   },
+   {
+    "symbol": "LTCUSDT",
+    "baseCcy": "LTC",
+    "quoteCcy": "USDT",
+    "state": "NORMAL",
+    "minQty": "0.001",
+    "maxQty": "1000",
+    "minPrice": "0.01",
+    "maxPrice": "100000000",
+    "precision": "4"
+   },
+   {
+    "symbol": "UNIUSDT",
+    "baseCcy": "UNI",
+    "quoteCcy": "USDT",
+    "state": "NORMAL",
+    "minQty": "0.001",
+    "maxQty": "1000",
+    "minPrice": "0.01",
+    "maxPrice": "100000000",
+    "precision": "4"
+   },
+   {
+    "symbol": "PUMPUSDT",
+    "baseCcy": "PUMP",
+    "quoteCcy": "USDT",
+    "state": "NORMAL",
+    "minQty": "0.001",
+    "maxQty": "1000",
+    "minPrice": "0.01",
+    "maxPrice": "100000000",
+    "precision": "4"
+   },
+   {
+    "symbol": "LINKUSDT",
+    "baseCcy": "LINK",
+    "quoteCcy": "USDT",
+    "state": "NORMAL",
+    "minQty": "0.001",
+    "maxQty": "1000",
+    "minPrice": "0.01",
+    "maxPrice": "100000000",
+    "precision": "4"
+   }
+  ]
+ }
+}

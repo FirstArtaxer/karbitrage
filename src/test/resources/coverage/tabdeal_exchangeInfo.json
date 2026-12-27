@@ -1,0 +1,1466 @@
+[
+ {
+  "symbol": "BTCIRT",
+  "tabdealSymbol": "BTC_IRT",
+  "status": "TRADING",
+  "baseAsset": "BTC",
+  "baseAssetPrecision": "8",
+  "quoteAsset": "IRT",
+  "quoteAssetPrecision": "8",
+  "baseCommissionPrecision": "8",
+  "quoteCommissionPrecision": "8",
+  "orderTypes": [
+   "LIMIT",
+   "STOP_LOSS_LIMIT",
+   "MARKET"
+  ],
+  "icebergAllowed": false,
+  "ocoAllowed": true,
+  "quoteOrderQtyMarketAllowed": false,
+  "allowTrailingStop": false,
+  "isSpotTradingAllowed": true,
+  "isMarginTradingAllowed": false,
+  "filters": [
+   {
+    "filterType": "PRICE_FILTER",
+    "minPrice": "2902.0500000000000000",
+    "maxPrice": "290205000000.0000000000000000",
+    "tickSize": "1.0000000000000000"
+   },
+   {
+    "filterType": "PERCENT_PRICE",
+    "multiplierUp": 5.0,
+    "multiplierDown": 0.2,
+    "avgPriceMins": 5
+   },
+   {
+    "filterType": "PRICE_FILTER_BY_SIDE",
+    "bidMaxPrice": null,
+    "askMinPrice": null
+   },
+   {
+    "filterType": "LOT_SIZE",
+    "minQty": "0.00000100",
+    "stepSize": "0.00000001"
+   },
+   {
+    "filterType": "MIN_NOTIONAL",
+    "minNotional": "50000.0000000000000000",
+    "applyToMarket": false,
+    "avgPriceMins": 5
+   },
+   {
+    "filterType": "MARKET_LOT_SIZE",
+    "minQty": "0.00000100",
+    "maxQty": "2.34472448",
+    "stepSize": "0.00000001"
+   }
+  ],
+  "permissions": [
+   "SPOT"
+  ]
+ },
+ {
+  "symbol": "BTCUSDT",
+  "tabdealSymbol": "BTC_USDT",
+  "status": "TRADING",
+  "baseAsset": "BTC",
+  "baseAssetPrecision": "6",
+  "quoteAsset": "USDT",
+  "quoteAssetPrecision": "8",
+  "baseCommissionPrecision": "8",
+  "quoteCommissionPrecision": "8",
+  "orderTypes": [
+   "LIMIT",
+   "STOP_LOSS_LIMIT",
+   "MARKET"
+  ],
+  "icebergAllowed": false,
+  "ocoAllowed": true,
+  "quoteOrderQtyMarketAllowed": false,
+  "allowTrailingStop": false,
+  "isSpotTradingAllowed": true,
+  "isMarginTradingAllowed": false,
+  "filters": [
+   {
+    "filterType": "PRICE_FILTER",
+    "minPrice": "0.0100000000000000",
+    "maxPrice": "1000000.0000000000000000",
+    "tickSize": "0.0100000000000000"
+   },
+   {
+    "filterType": "PERCENT_PRICE",
+    "multiplierUp": 5.0,
+    "multiplierDown": 0.2,
+    "avgPriceMins": 5
+   },
+   {
+    "filterType": "PRICE_FILTER_BY_SIDE",
+    "bidMaxPrice": null,
+    "askMinPrice": null
+   },
+   {
+    "filterType": "LOT_SIZE",
+    "minQty": "0.00000100",
+    "stepSize": "0.00000100"
+   },
+   {
+    "filterType": "MIN_NOTIONAL",
+    "minNotional": "1.0000000000000000",
+    "applyToMarket": false,
+    "avgPriceMins": 5
+   },
+   {
+    "filterType": "MARKET_LOT_SIZE",
+    "minQty": "0.00000100",
+    "maxQty": "12.21519700",
+    "stepSize": "0.00000100"
+   }
+  ],
+  "permissions": [
+   "SPOT"
+  ]
+ },
+ {
+  "symbol": "ETHIRT",
+  "tabdealSymbol": "ETH_IRT",
+  "status": "TRADING",
+  "baseAsset": "ETH",
+  "baseAssetPrecision": "6",
+  "quoteAsset": "IRT",
+  "quoteAssetPrecision": "8",
+  "baseCommissionPrecision": "8",
+  "quoteCommissionPrecision": "8",
+  "orderTypes": [
+   "LIMIT",
+   "STOP_LOSS_LIMIT",
+   "MARKET"
+  ],
+  "icebergAllowed": false,
+  "ocoAllowed": true,
+  "quoteOrderQtyMarketAllowed": false,
+  "allowTrailingStop": false,
+  "isSpotTradingAllowed": true,
+  "isMarginTradingAllowed": false,
+  "filters": [
+   {
+    "filterType": "PRICE_FILTER",
+    "minPrice": "2902.0500000000000000",
+    "maxPrice": "290205000000.0000000000000000",
+    "tickSize": "1.0000000000000000"
+   },
+   {
+    "filterType": "PERCENT_PRICE",
+    "multiplierUp": 5.0,
+    "multiplierDown": 0.2,
+    "avgPriceMins": 5
+   },
+   {
+    "filterType": "PRICE_FILTER_BY_SIDE",
+    "bidMaxPrice": null,
+    "askMinPrice": null
+   },
+   {
+    "filterType": "LOT_SIZE",
+    "minQty": "0.00001000",
+    "stepSize": "0.00000100"
+   },
+   {
+    "filterType": "MIN_NOTIONAL",
+    "minNotional": "50000.0000000000000000",
+    "applyToMarket": false,
+    "avgPriceMins": 5
+   },
+   {
+    "filterType": "MARKET_LOT_SIZE",
+    "minQty": "0.00001000",
+    "maxQty": "61.23293700",
+    "stepSize": "0.00000100"
+   }
+  ],
+  "permissions": [
+   "SPOT"
+  ]
+ },
+ {
+  "symbol": "TRXIRT",
+  "tabdealSymbol": "TRX_IRT",
+  "status": "TRADING",
+  "baseAsset": "TRX",
+  "baseAssetPrecision": "2",
+  "quoteAsset": "IRT",
+  "quoteAssetPrecision": "8",
+  "baseCommissionPrecision": "8",
+  "quoteCommissionPrecision": "8",
+  "orderTypes": [
+   "LIMIT",
+   "STOP_LOSS_LIMIT",
+   "MARKET"
+  ],
+  "icebergAllowed": false,
+  "ocoAllowed": true,
+  "quoteOrderQtyMarketAllowed": false,
+  "allowTrailingStop": false,
+  "isSpotTradingAllowed": true,
+  "isMarginTradingAllowed": false,
+  "filters": [
+   {
+    "filterType": "PRICE_FILTER",
+    "minPrice": "29.0205000000000000",
+    "maxPrice": "290205000.0000000000000000",
+    "tickSize": "1.0000000000000000"
+   },
+   {
+    "filterType": "PERCENT_PRICE",
+    "multiplierUp": 5.0,
+    "multiplierDown": 0.2,
+    "avgPriceMins": 5
+   },
+   {
+    "filterType": "PRICE_FILTER_BY_SIDE",
+    "bidMaxPrice": null,
+    "askMinPrice": null
+   },
+   {
+    "filterType": "LOT_SIZE",
+    "minQty": "0.10000000",
+    "stepSize": "0.01000000"
+   },
+   {
+    "filterType": "MIN_NOTIONAL",
+    "minNotional": "50000.0000000000000000",
+    "applyToMarket": false,
+    "avgPriceMins": 5
+   },
+   {
+    "filterType": "MARKET_LOT_SIZE",
+    "minQty": "0.10000000",
+    "maxQty": "412137.75000000",
+    "stepSize": "0.01000000"
+   }
+  ],
+  "permissions": [
+   "SPOT"
+  ]
+ },
+ {
+  "symbol": "ETHUSDT",
+  "tabdealSymbol": "ETH_USDT",
+  "status": "TRADING",
+  "baseAsset": "ETH",
+  "baseAssetPrecision": "6",
+  "quoteAsset": "USDT",
+  "quoteAssetPrecision": "8",
+  "baseCommissionPrecision": "8",
+  "quoteCommissionPrecision": "8",
+  "orderTypes": [
+   "LIMIT",
+   "STOP_LOSS_LIMIT",
+   "MARKET"
+  ],
+  "icebergAllowed": false,
+  "ocoAllowed": true,
+  "quoteOrderQtyMarketAllowed": false,
+  "allowTrailingStop": false,
+  "isSpotTradingAllowed": true,
+  "isMarginTradingAllowed": false,
+  "filters": [
+   {
+    "filterType": "PRICE_FILTER",
+    "minPrice": "0.0100000000000000",
+    "maxPrice": "1000000.0000000000000000",
+    "tickSize": "0.0100000000000000"
+   },
+   {
+    "filterType": "PERCENT_PRICE",
+    "multiplierUp": 5.0,
+    "multiplierDown": 0.2,
+    "avgPriceMins": 5
+   },
+   {
+    "filterType": "PRICE_FILTER_BY_SIDE",
+    "bidMaxPrice": null,
+    "askMinPrice": null
+   },
+   {
+    "filterType": "LOT_SIZE",
+    "minQty": "0.00001000",
+    "stepSize": "0.00000100"
+   },
+   {
+    "filterType": "MIN_NOTIONAL",
+    "minNotional": "1.0000000000000000",
+    "applyToMarket": false,
+    "avgPriceMins": 5
+   },
+   {
+    "filterType": "MARKET_LOT_SIZE",
+    "minQty": "0.00001000",
+    "maxQty": "335.83124000",
+    "stepSize": "0.00000100"
+   }
+  ],
+  "permissions": [
+   "SPOT"
+  ]
+ },
+ {
+  "symbol": "LTCUSDT",
+  "tabdealSymbol": "LTC_USDT",
+  "status": "TRADING",
+  "baseAsset": "LTC",
+  "baseAssetPrecision": "5",
+  "quoteAsset": "USDT",
+  "quoteAssetPrecision": "8",
+  "baseCommissionPrecision": "8",
+  "quoteCommissionPrecision": "8",
+  "orderTypes": [
+   "LIMIT",
+   "STOP_LOSS_LIMIT",
+   "MARKET"
+  ],
+  "icebergAllowed": false,
+  "ocoAllowed": true,
+  "quoteOrderQtyMarketAllowed": false,
+  "allowTrailingStop": false,
+  "isSpotTradingAllowed": true,
+  "isMarginTradingAllowed": false,
+  "filters": [
+   {
+    "filterType": "PRICE_FILTER",
+    "minPrice": "0.0100000000000000",
+    "maxPrice": "100000.0000000000000000",
+    "tickSize": "0.0010000000000000"
+   },
+   {
+    "filterType": "PERCENT_PRICE",
+    "multiplierUp": 5.0,
+    "multiplierDown": 0.2,
+    "avgPriceMins": 5
+   },
+   {
+    "filterType": "PRICE_FILTER_BY_SIDE",
+    "bidMaxPrice": null,
+    "askMinPrice": null
+   },
+   {
+    "filterType": "LOT_SIZE",
+    "minQty": "0.00001000",
+    "stepSize": "0.00001000"
+   },
+   {
+    "filterType": "MIN_NOTIONAL",
+    "minNotional": "1.0000000000000000",
+    "applyToMarket": false,
+    "avgPriceMins": 5
+   },
+   {
+    "filterType": "MARKET_LOT_SIZE",
+    "minQty": "0.00001000",
+    "maxQty": "2849.01767000",
+    "stepSize": "0.00001000"
+   }
+  ],
+  "permissions": [
+   "SPOT"
+  ]
+ },
+ {
+  "symbol": "XRPUSDT",
+  "tabdealSymbol": "XRP_USDT",
+  "status": "TRADING",
+  "baseAsset": "XRP",
+  "baseAssetPrecision": "1",
+  "quoteAsset": "USDT",
+  "quoteAssetPrecision": "8",
+  "baseCommissionPrecision": "8",
+  "quoteCommissionPrecision": "8",
+  "orderTypes": [
+   "LIMIT",
+   "STOP_LOSS_LIMIT",
+   "MARKET"
+  ],
+  "icebergAllowed": false,
+  "ocoAllowed": true,
+  "quoteOrderQtyMarketAllowed": false,
+  "allowTrailingStop": false,
+  "isSpotTradingAllowed": true,
+  "isMarginTradingAllowed": false,
+  "filters": [
+   {
+    "filterType": "PRICE_FILTER",
+    "minPrice": "0.0001000000000000",
+    "maxPrice": "10000.0000000000000000",
+    "tickSize": "0.0000100000000000"
+   },
+   {
+    "filterType": "PERCENT_PRICE",
+    "multiplierUp": 5.0,
+    "multiplierDown": 0.2,
+    "avgPriceMins": 5
+   },
+   {
+    "filterType": "PRICE_FILTER_BY_SIDE",
+    "bidMaxPrice": null,
+    "askMinPrice": null
+   },
+   {
+    "filterType": "LOT_SIZE",
+    "minQty": "0.10000000",
+    "stepSize": "0.10000000"
+   },
+   {
+    "filterType": "MIN_NOTIONAL",
+    "minNotional": "1.0000000000000000",
+    "applyToMarket": false,
+    "avgPriceMins": 5
+   },
+   {
+    "filterType": "MARKET_LOT_SIZE",
+    "minQty": "0.10000000",
+    "maxQty": "843171.30000000",
+    "stepSize": "0.10000000"
+   }
+  ],
+  "permissions": [
+   "SPOT"
+  ]
+ },
+ {
+  "symbol": "TRXUSDT",
+  "tabdealSymbol": "TRX_USDT",
+  "status": "TRADING",
+  "baseAsset": "TRX",
+  "baseAssetPrecision": "1",
+  "quoteAsset": "USDT",
+  "quoteAssetPrecision": "8",
+  "baseCommissionPrecision": "8",
+  "quoteCommissionPrecision": "8",
+  "orderTypes": [
+   "LIMIT",
+   "STOP_LOSS_LIMIT",
+   "MARKET"
+  ],
+  "icebergAllowed": false,
+  "ocoAllowed": true,
+  "quoteOrderQtyMarketAllowed": false,
+  "allowTrailingStop": false,
+  "isSpotTradingAllowed": true,
+  "isMarginTradingAllowed": false,
+  "filters": [
+   {
+    "filterType": "PRICE_FILTER",
+    "minPrice": "0.0001000000000000",
+    "maxPrice": "1000.0000000000000000",
+    "tickSize": "0.0000010000000000"
+   },
+   {
+    "filterType": "PERCENT_PRICE",
+    "multiplierUp": 5.0,
+    "multiplierDown": 0.2,
+    "avgPriceMins": 5
+   },
+   {
+    "filterType": "PRICE_FILTER_BY_SIDE",
+    "bidMaxPrice": null,
+    "askMinPrice": null
+   },
+   {
+    "filterType": "LOT_SIZE",
+    "minQty": "0.10000000",
+    "stepSize": "0.10000000"
+   },
+   {
+    "filterType": "MIN_NOTIONAL",
+    "minNotional": "1.0000000000000000",
+    "applyToMarket": false,
+    "avgPriceMins": 5
+   },
+   {
+    "filterType": "MARKET_LOT_SIZE",
+    "minQty": "0.10000000",
+    "maxQty": "2417044.80000000",
+    "stepSize": "0.10000000"
+   }
+  ],
+  "permissions": [
+   "SPOT"
+  ]
+ },
+ {
+  "symbol": "DOGEUSDT",
+  "tabdealSymbol": "DOGE_USDT",
+  "status": "TRADING",
+  "baseAsset": "DOGE",
+  "baseAssetPrecision": "0",
+  "quoteAsset": "USDT",
+  "quoteAssetPrecision": "8",
+  "baseCommissionPrecision": "8",
+  "quoteCommissionPrecision": "8",
+  "orderTypes": [
+   "LIMIT",
+   "STOP_LOSS_LIMIT",
+   "MARKET"
+  ],
+  "icebergAllowed": false,
+  "ocoAllowed": true,
+  "quoteOrderQtyMarketAllowed": false,
+  "allowTrailingStop": false,
+  "isSpotTradingAllowed": true,
+  "isMarginTradingAllowed": false,
+  "filters": [
+   {
+    "filterType": "PRICE_FILTER",
+    "minPrice": "0.0000100000000000",
+    "maxPrice": "1000.0000000000000000",
+    "tickSize": "0.0000001000000000"
+   },
+   {
+    "filterType": "PERCENT_PRICE",
+    "multiplierUp": 5.0,
+    "multiplierDown": 0.2,
+    "avgPriceMins": 5
+   },
+   {
+    "filterType": "PRICE_FILTER_BY_SIDE",
+    "bidMaxPrice": null,
+    "askMinPrice": null
+   },
+   {
+    "filterType": "LOT_SIZE",
+    "minQty": "1.00000000",
+    "stepSize": "1.00000000"
+   },
+   {
+    "filterType": "MIN_NOTIONAL",
+    "minNotional": "1.0000000000000000",
+    "applyToMarket": false,
+    "avgPriceMins": 5
+   },
+   {
+    "filterType": "MARKET_LOT_SIZE",
+    "minQty": "1.00000000",
+    "maxQty": "11198746.00000000",
+    "stepSize": "1.00000000"
+   }
+  ],
+  "permissions": [
+   "SPOT"
+  ]
+ },
+ {
+  "symbol": "LINKUSDT",
+  "tabdealSymbol": "LINK_USDT",
+  "status": "TRADING",
+  "baseAsset": "LINK",
+  "baseAssetPrecision": "2",
+  "quoteAsset": "USDT",
+  "quoteAssetPrecision": "8",
+  "baseCommissionPrecision": "8",
+  "quoteCommissionPrecision": "8",
+  "orderTypes": [
+   "LIMIT",
+   "STOP_LOSS_LIMIT",
+   "MARKET"
+  ],
+  "icebergAllowed": false,
+  "ocoAllowed": true,
+  "quoteOrderQtyMarketAllowed": false,
+  "allowTrailingStop": false,
+  "isSpotTradingAllowed": true,
+  "isMarginTradingAllowed": false,
+  "filters": [
+   {
+    "filterType": "PRICE_FILTER",
+    "minPrice": "0.0010000000000000",
+    "maxPrice": "10000.0000000000000000",
+    "tickSize": "0.0001000000000000"
+   },
+   {
+    "filterType": "PERCENT_PRICE",
+    "multiplierUp": 5.0,
+    "multiplierDown": 0.2,
+    "avgPriceMins": 5
+   },
+   {
+    "filterType": "PRICE_FILTER_BY_SIDE",
+    "bidMaxPrice": null,
+    "askMinPrice": null
+   },
+   {
+    "filterType": "LOT_SIZE",
+    "minQty": "0.01000000",
+    "stepSize": "0.01000000"
+   },
+   {
+    "filterType": "MIN_NOTIONAL",
+    "minNotional": "1.0000000000000000",
+    "applyToMarket": false,
+    "avgPriceMins": 5
+   },
+   {
+    "filterType": "MARKET_LOT_SIZE",
+    "minQty": "0.01000000",
+    "maxQty": "952.21000000",
+    "stepSize": "0.01000000"
+   }
+  ],
+  "permissions": [
+   "SPOT"
+  ]
+ },
+ {
+  "symbol": "ADAUSDT",
+  "tabdealSymbol": "ADA_USDT",
+  "status": "TRADING",
+  "baseAsset": "ADA",
+  "baseAssetPrecision": "1",
+  "quoteAsset": "USDT",
+  "quoteAssetPrecision": "8",
+  "baseCommissionPrecision": "8",
+  "quoteCommissionPrecision": "8",
+  "orderTypes": [
+   "LIMIT",
+   "STOP_LOSS_LIMIT",
+   "MARKET"
+  ],
+  "icebergAllowed": false,
+  "ocoAllowed": true,
+  "quoteOrderQtyMarketAllowed": false,
+  "allowTrailingStop": false,
+  "isSpotTradingAllowed": true,
+  "isMarginTradingAllowed": false,
+  "filters": [
+   {
+    "filterType": "PRICE_FILTER",
+    "minPrice": "0.0001000000000000",
+    "maxPrice": "1000.0000000000000000",
+    "tickSize": "0.0000010000000000"
+   },
+   {
+    "filterType": "PERCENT_PRICE",
+    "multiplierUp": 5.0,
+    "multiplierDown": 0.2,
+    "avgPriceMins": 5
+   },
+   {
+    "filterType": "PRICE_FILTER_BY_SIDE",
+    "bidMaxPrice": null,
+    "askMinPrice": null
+   },
+   {
+    "filterType": "LOT_SIZE",
+    "minQty": "0.10000000",
+    "stepSize": "0.10000000"
+   },
+   {
+    "filterType": "MIN_NOTIONAL",
+    "minNotional": "1.0000000000000000",
+    "applyToMarket": false,
+    "avgPriceMins": 5
+   },
+   {
+    "filterType": "MARKET_LOT_SIZE",
+    "minQty": "0.10000000",
+    "maxQty": "3126781.10000000",
+    "stepSize": "0.10000000"
+   }
+  ],
+  "permissions": [
+   "SPOT"
+  ]
+ },
+ {
+  "symbol": "UNIUSDT",
+  "tabdealSymbol": "UNI_USDT",
+  "status": "TRADING",
+  "baseAsset": "UNI",
+  "baseAssetPrecision": "2",
+  "quoteAsset": "USDT",
+  "quoteAssetPrecision": "8",
+  "baseCommissionPrecision": "8",
+  "quoteCommissionPrecision": "8",
+  "orderTypes": [
+   "LIMIT",
+   "STOP_LOSS_LIMIT",
+   "MARKET"
+  ],
+  "icebergAllowed": false,
+  "ocoAllowed": true,
+  "quoteOrderQtyMarketAllowed": false,
+  "allowTrailingStop": false,
+  "isSpotTradingAllowed": true,
+  "isMarginTradingAllowed": false,
+  "filters": [
+   {
+    "filterType": "PRICE_FILTER",
+    "minPrice": "0.0010000000000000",
+    "maxPrice": "10000.0000000000000000",
+    "tickSize": "0.0001000000000000"
+   },
+   {
+    "filterType": "PERCENT_PRICE",
+    "multiplierUp": 5.0,
+    "multiplierDown": 0.2,
+    "avgPriceMins": 5
+   },
+   {
+    "filterType": "PRICE_FILTER_BY_SIDE",
+    "bidMaxPrice": null,
+    "askMinPrice": null
+   },
+   {
+    "filterType": "LOT_SIZE",
+    "minQty": "0.01000000",
+    "stepSize": "0.01000000"
+   },
+   {
+    "filterType": "MIN_NOTIONAL",
+    "minNotional": "1.0000000000000000",
+    "applyToMarket": false,
+    "avgPriceMins": 5
+   },
+   {
+    "filterType": "MARKET_LOT_SIZE",
+    "minQty": "0.01000000",
+    "maxQty": "7467.61000000",
+    "stepSize": "0.01000000"
+   }
+  ],
+  "permissions": [
+   "SPOT"
+  ]
+ },
+ {
+  "symbol": "SOLUSDT",
+  "tabdealSymbol": "SOL_USDT",
+  "status": "TRADING",
+  "baseAsset": "SOL",
+  "baseAssetPrecision": "3",
+  "quoteAsset": "USDT",
+  "quoteAssetPrecision": "8",
+  "baseCommissionPrecision": "8",
+  "quoteCommissionPrecision": "8",
+  "orderTypes": [
+   "LIMIT",
+   "STOP_LOSS_LIMIT",
+   "MARKET"
+  ],
+  "icebergAllowed": false,
+  "ocoAllowed": true,
+  "quoteOrderQtyMarketAllowed": false,
+  "allowTrailingStop": false,
+  "isSpotTradingAllowed": true,
+  "isMarginTradingAllowed": false,
+  "filters": [
+   {
+    "filterType": "PRICE_FILTER",
+    "minPrice": "0.0100000000000000",
+    "maxPrice": "10000.0000000000000000",
+    "tickSize": "0.0010000000000000"
+   },
+   {
+    "filterType": "PERCENT_PRICE",
+    "multiplierUp": 5.0,
+    "multiplierDown": 0.2,
+    "avgPriceMins": 5
+   },
+   {
+    "filterType": "PRICE_FILTER_BY_SIDE",
+    "bidMaxPrice": null,
+    "askMinPrice": null
+   },
+   {
+    "filterType": "LOT_SIZE",
+    "minQty": "0.00100000",
+    "stepSize": "0.00100000"
+   },
+   {
+    "filterType": "MIN_NOTIONAL",
+    "minNotional": "1.0000000000000000",
+    "applyToMarket": false,
+    "avgPriceMins": 5
+   },
+   {
+    "filterType": "MARKET_LOT_SIZE",
+    "minQty": "0.00100000",
+    "maxQty": "12750.56400000",
+    "stepSize": "0.00100000"
+   }
+  ],
+  "permissions": [
+   "SPOT"
+  ]
+ },
+ {
+  "symbol": "DOGEIRT",
+  "tabdealSymbol": "DOGE_IRT",
+  "status": "TRADING",
+  "baseAsset": "DOGE",
+  "baseAssetPrecision": "2",
+  "quoteAsset": "IRT",
+  "quoteAssetPrecision": "8",
+  "baseCommissionPrecision": "8",
+  "quoteCommissionPrecision": "8",
+  "orderTypes": [
+   "LIMIT",
+   "STOP_LOSS_LIMIT",
+   "MARKET"
+  ],
+  "icebergAllowed": false,
+  "ocoAllowed": true,
+  "quoteOrderQtyMarketAllowed": false,
+  "allowTrailingStop": false,
+  "isSpotTradingAllowed": true,
+  "isMarginTradingAllowed": false,
+  "filters": [
+   {
+    "filterType": "PRICE_FILTER",
+    "minPrice": "2.9020500000000000",
+    "maxPrice": "290205000.0000000000000000",
+    "tickSize": "1.0000000000000000"
+   },
+   {
+    "filterType": "PERCENT_PRICE",
+    "multiplierUp": 5.0,
+    "multiplierDown": 0.2,
+    "avgPriceMins": 5
+   },
+   {
+    "filterType": "PRICE_FILTER_BY_SIDE",
+    "bidMaxPrice": null,
+    "askMinPrice": null
+   },
+   {
+    "filterType": "LOT_SIZE",
+    "minQty": "0.10000000",
+    "stepSize": "0.01000000"
+   },
+   {
+    "filterType": "MIN_NOTIONAL",
+    "minNotional": "50000.0000000000000000",
+    "applyToMarket": false,
+    "avgPriceMins": 5
+   },
+   {
+    "filterType": "MARKET_LOT_SIZE",
+    "minQty": "0.10000000",
+    "maxQty": "2062716.42000000",
+    "stepSize": "0.01000000"
+   }
+  ],
+  "permissions": [
+   "SPOT"
+  ]
+ },
+ {
+  "symbol": "ADAIRT",
+  "tabdealSymbol": "ADA_IRT",
+  "status": "TRADING",
+  "baseAsset": "ADA",
+  "baseAssetPrecision": "6",
+  "quoteAsset": "IRT",
+  "quoteAssetPrecision": "8",
+  "baseCommissionPrecision": "8",
+  "quoteCommissionPrecision": "8",
+  "orderTypes": [
+   "LIMIT",
+   "STOP_LOSS_LIMIT",
+   "MARKET"
+  ],
+  "icebergAllowed": false,
+  "ocoAllowed": true,
+  "quoteOrderQtyMarketAllowed": false,
+  "allowTrailingStop": false,
+  "isSpotTradingAllowed": true,
+  "isMarginTradingAllowed": false,
+  "filters": [
+   {
+    "filterType": "PRICE_FILTER",
+    "minPrice": "29.0205000000000000",
+    "maxPrice": "290205000.0000000000000000",
+    "tickSize": "1.0000000000000000"
+   },
+   {
+    "filterType": "PERCENT_PRICE",
+    "multiplierUp": 5.0,
+    "multiplierDown": 0.2,
+    "avgPriceMins": 5
+   },
+   {
+    "filterType": "PRICE_FILTER_BY_SIDE",
+    "bidMaxPrice": null,
+    "askMinPrice": null
+   },
+   {
+    "filterType": "LOT_SIZE",
+    "minQty": "0.00000100",
+    "stepSize": "0.00000100"
+   },
+   {
+    "filterType": "MIN_NOTIONAL",
+    "minNotional": "50000.0000000000000000",
+    "applyToMarket": false,
+    "avgPriceMins": 5
+   },
+   {
+    "filterType": "MARKET_LOT_SIZE",
+    "minQty": "0.00000100",
+    "maxQty": "951889.54601100",
+    "stepSize": "0.00000100"
+   }
+  ],
+  "permissions": [
+   "SPOT"
+  ]
+ },
+ {
+  "symbol": "XRPIRT",
+  "tabdealSymbol": "XRP_IRT",
+  "status": "TRADING",
+  "baseAsset": "XRP",
+  "baseAssetPrecision": "1",
+  "quoteAsset": "IRT",
+  "quoteAssetPrecision": "8",
+  "baseCommissionPrecision": "8",
+  "quoteCommissionPrecision": "8",
+  "orderTypes": [
+   "LIMIT",
+   "STOP_LOSS_LIMIT",
+   "MARKET"
+  ],
+  "icebergAllowed": false,
+  "ocoAllowed": true,
+  "quoteOrderQtyMarketAllowed": false,
+  "allowTrailingStop": false,
+  "isSpotTradingAllowed": true,
+  "isMarginTradingAllowed": false,
+  "filters": [
+   {
+    "filterType": "PRICE_FILTER",
+    "minPrice": "29.0205000000000000",
+    "maxPrice": "2902050000.0000000000000000",
+    "tickSize": "1.0000000000000000"
+   },
+   {
+    "filterType": "PERCENT_PRICE",
+    "multiplierUp": 5.0,
+    "multiplierDown": 0.2,
+    "avgPriceMins": 5
+   },
+   {
+    "filterType": "PRICE_FILTER_BY_SIDE",
+    "bidMaxPrice": null,
+    "askMinPrice": null
+   },
+   {
+    "filterType": "LOT_SIZE",
+    "minQty": "0.01000000",
+    "stepSize": "0.10000000"
+   },
+   {
+    "filterType": "MIN_NOTIONAL",
+    "minNotional": "50000.0000000000000000",
+    "applyToMarket": false,
+    "avgPriceMins": 5
+   },
+   {
+    "filterType": "MARKET_LOT_SIZE",
+    "minQty": "0.01000000",
+    "maxQty": "191096.00000000",
+    "stepSize": "0.10000000"
+   }
+  ],
+  "permissions": [
+   "SPOT"
+  ]
+ },
+ {
+  "symbol": "SOLIRT",
+  "tabdealSymbol": "SOL_IRT",
+  "status": "TRADING",
+  "baseAsset": "SOL",
+  "baseAssetPrecision": "3",
+  "quoteAsset": "IRT",
+  "quoteAssetPrecision": "8",
+  "baseCommissionPrecision": "8",
+  "quoteCommissionPrecision": "8",
+  "orderTypes": [
+   "LIMIT",
+   "STOP_LOSS_LIMIT",
+   "MARKET"
+  ],
+  "icebergAllowed": false,
+  "ocoAllowed": true,
+  "quoteOrderQtyMarketAllowed": false,
+  "allowTrailingStop": false,
+  "isSpotTradingAllowed": true,
+  "isMarginTradingAllowed": false,
+  "filters": [
+   {
+    "filterType": "PRICE_FILTER",
+    "minPrice": "2902.0500000000000000",
+    "maxPrice": "2902050000.0000000000000000",
+    "tickSize": "1.0000000000000000"
+   },
+   {
+    "filterType": "PERCENT_PRICE",
+    "multiplierUp": 5.0,
+    "multiplierDown": 0.2,
+    "avgPriceMins": 5
+   },
+   {
+    "filterType": "PRICE_FILTER_BY_SIDE",
+    "bidMaxPrice": null,
+    "askMinPrice": null
+   },
+   {
+    "filterType": "LOT_SIZE",
+    "minQty": "0.00010000",
+    "stepSize": "0.00100000"
+   },
+   {
+    "filterType": "MIN_NOTIONAL",
+    "minNotional": "50000.0000000000000000",
+    "applyToMarket": false,
+    "avgPriceMins": 5
+   },
+   {
+    "filterType": "MARKET_LOT_SIZE",
+    "minQty": "0.00010000",
+    "maxQty": "2281.44400000",
+    "stepSize": "0.00100000"
+   }
+  ],
+  "permissions": [
+   "SPOT"
+  ]
+ },
+ {
+  "symbol": "LTCIRT",
+  "tabdealSymbol": "LTC_IRT",
+  "status": "TRADING",
+  "baseAsset": "LTC",
+  "baseAssetPrecision": "6",
+  "quoteAsset": "IRT",
+  "quoteAssetPrecision": "8",
+  "baseCommissionPrecision": "8",
+  "quoteCommissionPrecision": "8",
+  "orderTypes": [
+   "LIMIT",
+   "STOP_LOSS_LIMIT",
+   "MARKET"
+  ],
+  "icebergAllowed": false,
+  "ocoAllowed": true,
+  "quoteOrderQtyMarketAllowed": false,
+  "allowTrailingStop": false,
+  "isSpotTradingAllowed": true,
+  "isMarginTradingAllowed": false,
+  "filters": [
+   {
+    "filterType": "PRICE_FILTER",
+    "minPrice": "2902.0500000000000000",
+    "maxPrice": "29020500000.0000000000000000",
+    "tickSize": "1.0000000000000000"
+   },
+   {
+    "filterType": "PERCENT_PRICE",
+    "multiplierUp": 5.0,
+    "multiplierDown": 0.2,
+    "avgPriceMins": 5
+   },
+   {
+    "filterType": "PRICE_FILTER_BY_SIDE",
+    "bidMaxPrice": null,
+    "askMinPrice": null
+   },
+   {
+    "filterType": "LOT_SIZE",
+    "minQty": "0.00000100",
+    "stepSize": "0.00000100"
+   },
+   {
+    "filterType": "MIN_NOTIONAL",
+    "minNotional": "50000.0000000000000000",
+    "applyToMarket": false,
+    "avgPriceMins": 5
+   },
+   {
+    "filterType": "MARKET_LOT_SIZE",
+    "minQty": "0.00000100",
+    "maxQty": "2966.26765200",
+    "stepSize": "0.00000100"
+   }
+  ],
+  "permissions": [
+   "SPOT"
+  ]
+ },
+ {
+  "symbol": "LINKIRT",
+  "tabdealSymbol": "LINK_IRT",
+  "status": "TRADING",
+  "baseAsset": "LINK",
+  "baseAssetPrecision": "4",
+  "quoteAsset": "IRT",
+  "quoteAssetPrecision": "8",
+  "baseCommissionPrecision": "8",
+  "quoteCommissionPrecision": "8",
+  "orderTypes": [
+   "LIMIT",
+   "STOP_LOSS_LIMIT",
+   "MARKET"
+  ],
+  "icebergAllowed": false,
+  "ocoAllowed": true,
+  "quoteOrderQtyMarketAllowed": false,
+  "allowTrailingStop": false,
+  "isSpotTradingAllowed": true,
+  "isMarginTradingAllowed": false,
+  "filters": [
+   {
+    "filterType": "PRICE_FILTER",
+    "minPrice": "290.2050000000000000",
+    "maxPrice": "2902050000.0000000000000000",
+    "tickSize": "1.0000000000000000"
+   },
+   {
+    "filterType": "PERCENT_PRICE",
+    "multiplierUp": 5.0,
+    "multiplierDown": 0.2,
+    "avgPriceMins": 5
+   },
+   {
+    "filterType": "PRICE_FILTER_BY_SIDE",
+    "bidMaxPrice": null,
+    "askMinPrice": null
+   },
+   {
+    "filterType": "LOT_SIZE",
+    "minQty": "0.00010000",
+    "stepSize": "0.00010000"
+   },
+   {
+    "filterType": "MIN_NOTIONAL",
+    "minNotional": "50000.0000000000000000",
+    "applyToMarket": false,
+    "avgPriceMins": 5
+   },
+   {
+    "filterType": "MARKET_LOT_SIZE",
+    "minQty": "0.00010000",
+    "maxQty": "1425.05500000",
+    "stepSize": "0.00010000"
+   }
+  ],
+  "permissions": [
+   "SPOT"
+  ]
+ },
+ {
+  "symbol": "UNIIRT",
+  "tabdealSymbol": "UNI_IRT",
+  "status": "TRADING",
+  "baseAsset": "UNI",
+  "baseAssetPrecision": "4",
+  "quoteAsset": "IRT",
+  "quoteAssetPrecision": "8",
+  "baseCommissionPrecision": "8",
+  "quoteCommissionPrecision": "8",
+  "orderTypes": [
+   "LIMIT",
+   "STOP_LOSS_LIMIT",
+   "MARKET"
+  ],
+  "icebergAllowed": false,
+  "ocoAllowed": true,
+  "quoteOrderQtyMarketAllowed": false,
+  "allowTrailingStop": false,
+  "isSpotTradingAllowed": true,
+  "isMarginTradingAllowed": false,
+  "filters": [
+   {
+    "filterType": "PRICE_FILTER",
+    "minPrice": "290.2050000000000000",
+    "maxPrice": "2902050000.0000000000000000",
+    "tickSize": "1.0000000000000000"
+   },
+   {
+    "filterType": "PERCENT_PRICE",
+    "multiplierUp": 5.0,
+    "multiplierDown": 0.2,
+    "avgPriceMins": 5
+   },
+   {
+    "filterType": "PRICE_FILTER_BY_SIDE",
+    "bidMaxPrice": null,
+    "askMinPrice": null
+   },
+   {
+    "filterType": "LOT_SIZE",
+    "minQty": "0.00010000",
+    "stepSize": "0.00010000"
+   },
+   {
+    "filterType": "MIN_NOTIONAL",
+    "minNotional": "50000.0000000000000000",
+    "applyToMarket": false,
+    "avgPriceMins": 5
+   },
+   {
+    "filterType": "MARKET_LOT_SIZE",
+    "minQty": "0.00010000",
+    "maxQty": "5054.72440000",
+    "stepSize": "0.00010000"
+   }
+  ],
+  "permissions": [
+   "SPOT"
+  ]
+ },
+ {
+  "symbol": "PUMPUSDT",
+  "tabdealSymbol": "PUMP_USDT",
+  "status": "TRADING",
+  "baseAsset": "PUMP",
+  "baseAssetPrecision": "2",
+  "quoteAsset": "USDT",
+  "quoteAssetPrecision": "8",
+  "baseCommissionPrecision": "8",
+  "quoteCommissionPrecision": "8",
+  "orderTypes": [
+   "LIMIT",
+   "STOP_LOSS_LIMIT",
+   "MARKET"
+  ],
+  "icebergAllowed": false,
+  "ocoAllowed": true,
+  "quoteOrderQtyMarketAllowed": false,
+  "allowTrailingStop": false,
+  "isSpotTradingAllowed": true,
+  "isMarginTradingAllowed": false,
+  "filters": [
+   {
+    "filterType": "PRICE_FILTER",
+    "minPrice": "0.0000010000000000",
+    "maxPrice": "100.0000000000000000",
+    "tickSize": "0.0000010000000000"
+   },
+   {
+    "filterType": "PERCENT_PRICE",
+    "multiplierUp": 5.0,
+    "multiplierDown": 0.2,
+    "avgPriceMins": 5
+   },
+   {
+    "filterType": "PRICE_FILTER_BY_SIDE",
+    "bidMaxPrice": null,
+    "askMinPrice": null
+   },
+   {
+    "filterType": "LOT_SIZE",
+    "minQty": "0.01000000",
+    "stepSize": "0.01000000"
+   },
+   {
+    "filterType": "MIN_NOTIONAL",
+    "minNotional": "1.0000000000000000",
+    "applyToMarket": false,
+    "avgPriceMins": 5
+   },
+   {
+    "filterType": "MARKET_LOT_SIZE",
+    "minQty": "0.01000000",
+    "maxQty": "3944410.80000000",
+    "stepSize": "0.01000000"
+   }
+  ],
+  "permissions": [
+   "SPOT"
+  ]
+ },
+ {
+  "symbol": "PUMPIRT",
+  "tabdealSymbol": "PUMP_IRT",
+  "status": "TRADING",
+  "baseAsset": "PUMP",
+  "baseAssetPrecision": "2",
+  "quoteAsset": "IRT",
+  "quoteAssetPrecision": "8",
+  "baseCommissionPrecision": "8",
+  "quoteCommissionPrecision": "8",
+  "orderTypes": [
+   "LIMIT",
+   "STOP_LOSS_LIMIT",
+   "MARKET"
+  ],
+  "icebergAllowed": false,
+  "ocoAllowed": true,
+  "quoteOrderQtyMarketAllowed": false,
+  "allowTrailingStop": false,
+  "isSpotTradingAllowed": true,
+  "isMarginTradingAllowed": false,
+  "filters": [
+   {
+    "filterType": "PRICE_FILTER",
+    "minPrice": "0.2902050000000000",
+    "maxPrice": "29020500.0000000000000000",
+    "tickSize": "0.1000000000000000"
+   },
+   {
+    "filterType": "PERCENT_PRICE",
+    "multiplierUp": 5.0,
+    "multiplierDown": 0.2,
+    "avgPriceMins": 5
+   },
+   {
+    "filterType": "PRICE_FILTER_BY_SIDE",
+    "bidMaxPrice": null,
+    "askMinPrice": null
+   },
+   {
+    "filterType": "LOT_SIZE",
+    "minQty": "0.01000000",
+    "stepSize": "0.01000000"
+   },
+   {
+    "filterType": "MIN_NOTIONAL",
+    "minNotional": "50000.0000000000000000",
+    "applyToMarket": false,
+    "avgPriceMins": 5
+   },
+   {
+    "filterType": "MARKET_LOT_SIZE",
+    "minQty": "0.01000000",
+    "maxQty": "3650805.35000000",
+    "stepSize": "0.01000000"
+   }
+  ],
+  "permissions": [
+   "SPOT"
+  ]
+ },
+ {
+  "symbol": "GRAMUSDT",
+  "tabdealSymbol": "GRAM_USDT",
+  "status": "TRADING",
+  "baseAsset": "GRAM",
+  "baseAssetPrecision": "5",
+  "quoteAsset": "USDT",
+  "quoteAssetPrecision": "8",
+  "baseCommissionPrecision": "8",
+  "quoteCommissionPrecision": "8",
+  "orderTypes": [
+   "LIMIT",
+   "STOP_LOSS_LIMIT",
+   "MARKET"
+  ],
+  "icebergAllowed": false,
+  "ocoAllowed": true,
+  "quoteOrderQtyMarketAllowed": false,
+  "allowTrailingStop": false,
+  "isSpotTradingAllowed": true,
+  "isMarginTradingAllowed": false,
+  "filters": [
+   {
+    "filterType": "PRICE_FILTER",
+    "minPrice": "0.0010000000000000",
+    "maxPrice": "1000.0000000000000000",
+    "tickSize": "0.0010000000000000"
+   },
+   {
+    "filterType": "PERCENT_PRICE",
+    "multiplierUp": 5.0,
+    "multiplierDown": 0.2,
+    "avgPriceMins": 5
+   },
+   {
+    "filterType": "PRICE_FILTER_BY_SIDE",
+    "bidMaxPrice": null,
+    "askMinPrice": null
+   },
+   {
+    "filterType": "LOT_SIZE",
+    "minQty": "0.00001000",
+    "stepSize": "0.00001000"
+   },
+   {
+    "filterType": "MIN_NOTIONAL",
+    "minNotional": "1.0000000000000000",
+    "applyToMarket": false,
+    "avgPriceMins": 5
+   },
+   {
+    "filterType": "MARKET_LOT_SIZE",
+    "minQty": "0.00001000",
+    "maxQty": "98004.67300000",
+    "stepSize": "0.00001000"
+   }
+  ],
+  "permissions": [
+   "SPOT"
+  ]
+ },
+ {
+  "symbol": "GRAMIRT",
+  "tabdealSymbol": "GRAM_IRT",
+  "status": "TRADING",
+  "baseAsset": "GRAM",
+  "baseAssetPrecision": "5",
+  "quoteAsset": "IRT",
+  "quoteAssetPrecision": "8",
+  "baseCommissionPrecision": "8",
+  "quoteCommissionPrecision": "8",
+  "orderTypes": [
+   "LIMIT",
+   "STOP_LOSS_LIMIT",
+   "MARKET"
+  ],
+  "icebergAllowed": false,
+  "ocoAllowed": true,
+  "quoteOrderQtyMarketAllowed": false,
+  "allowTrailingStop": false,
+  "isSpotTradingAllowed": true,
+  "isMarginTradingAllowed": false,
+  "filters": [
+   {
+    "filterType": "PRICE_FILTER",
+    "minPrice": "290.2050000000000000",
+    "maxPrice": "290205000.0000000000000000",
+    "tickSize": "1.0000000000000000"
+   },
+   {
+    "filterType": "PERCENT_PRICE",
+    "multiplierUp": 5.0,
+    "multiplierDown": 0.2,
+    "avgPriceMins": 5
+   },
+   {
+    "filterType": "PRICE_FILTER_BY_SIDE",
+    "bidMaxPrice": null,
+    "askMinPrice": null
+   },
+   {
+    "filterType": "LOT_SIZE",
+    "minQty": "0.00001000",
+    "stepSize": "0.00001000"
+   },
+   {
+    "filterType": "MIN_NOTIONAL",
+    "minNotional": "50000.0000000000000000",
+    "applyToMarket": false,
+    "avgPriceMins": 5
+   },
+   {
+    "filterType": "MARKET_LOT_SIZE",
+    "minQty": "0.00001000",
+    "maxQty": "79720.52879000",
+    "stepSize": "0.00001000"
+   }
+  ],
+  "permissions": [
+   "SPOT"
+  ]
+ }
+]
