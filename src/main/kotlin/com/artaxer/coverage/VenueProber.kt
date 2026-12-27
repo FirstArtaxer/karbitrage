@@ -65,7 +65,8 @@ interface VenueProber {
 
     /**
      * Build the coverage book for one (coin, quote) from an already-loaded [table]. Fetches depth
-     * when [depth] is true and the metadata table does not already carry bid/ask. Never throws.
+     * when [depth] is true and metadata lacks positive bid/ask prices and nonempty level counts
+     * on both sides. Empty or incomplete books are reported as depth failures.
      */
     suspend fun probe(
         table: VenueMarketTable,

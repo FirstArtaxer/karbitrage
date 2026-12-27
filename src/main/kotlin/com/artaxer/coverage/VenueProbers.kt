@@ -62,23 +62,33 @@ abstract class AbstractVenueProber(
             snapshot = now,
             note = note
         )
-        if (depth && supportsDepth && book.bestBid == null && book.bestAsk == null) {
-            try {
-                fetchDepth(m.nativeSymbol)?.let { d ->
+        if (depth && !book.hasUsableDepth()) {
+            if (supportsDepth) {
+                try {
+                    val d = fetchDepth(m.nativeSymbol)
+                    // Replace both sides together; do not combine partial metadata with a new book.
                     book = book.copy(
-                        bestBid = book.bestBid ?: d.bestBid,
-                        bestAsk = book.bestAsk ?: d.bestAsk,
-                        bidLevels = book.bidLevels ?: d.bidLevels,
-                        askLevels = book.askLevels ?: d.askLevels
+                        bestBid = d?.bestBid,
+                        bestAsk = d?.bestAsk,
+                        bidLevels = d?.bidLevels,
+                        askLevels = d?.askLevels
                     )
+                } catch (e: Exception) {
+                    // A depth failure is reported, not swallowed: an unverified book is not usable.
+                    book = book.copy(depthError = classify(e))
                 }
-            } catch (e: Exception) {
-                // A depth failure is reported, not swallowed: an unverified book is not usable.
-                book = book.copy(depthError = classify(e))
+            }
+            if (book.depthError == null && !book.hasUsableDepth()) {
+                book = book.copy(depthError = "invalid_depth")
             }
         }
         return book
     }
+
+    private fun MarketBook.hasUsableDepth(): Boolean =
+        (bidLevels ?: 0) > 0 && (askLevels ?: 0) > 0 &&
+                bestBid?.toBigDecimalOrNull()?.signum() == 1 &&
+                bestAsk?.toBigDecimalOrNull()?.signum() == 1
 
     protected open suspend fun fetchDepth(nativeSymbol: String): DepthResult? = null
 
@@ -277,7 +287,8 @@ class LBankProber(client: HttpClient) : AbstractVenueProber(client) {
                 quoteToken = token,
                 quoteCurrency = quote,
                 sourceUnit = token,
-                trading = obj.str("state")?.let { it == "1" }
+                // Spot state is always 1; listing status must also be online.
+                trading = obj.str("status") == "online" && obj.str("state") == "1"
             )
         }
         VenueMarketTable(markets = markets)
