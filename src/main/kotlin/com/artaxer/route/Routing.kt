@@ -1,5 +1,7 @@
 package com.artaxer.route
 
+import com.artaxer.AppConfig
+import com.artaxer.AppDatabase
 import com.artaxer.ReflectionHelper
 import com.artaxer.service.*
 import com.github.benmanes.caffeine.cache.Cache
@@ -10,10 +12,13 @@ import io.ktor.server.plugins.statuspages.*
 import io.ktor.server.response.*
 import io.ktor.server.routing.*
 import io.ktor.utils.io.*
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import kotlinx.datetime.toLocalDateTime
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
+import org.jetbrains.exposed.sql.transactions.transaction
 import org.koin.ktor.ext.inject
 import java.time.Duration
 
@@ -21,6 +26,39 @@ fun Application.configureRouting() {
     val jsonSerializer = Json
     val cryptoService: CryptoService by inject()
     routing {
+        /**
+         * Liveness probe: the process is up and serving. It never touches external dependencies.
+         */
+        get("health") {
+            call.respond(
+                HttpStatusCode.OK,
+                mapOf(
+                    "status" to "UP",
+                    "environment" to AppConfig.environment
+                )
+            )
+        }
+
+        /**
+         * Readiness probe: the process is up *and* its database answers queries.
+         */
+        get("ready") {
+            val databaseReachable = runCatching {
+                withContext(Dispatchers.IO) {
+                    transaction(AppDatabase.instance) { exec("SELECT 1") {} }
+                }
+            }.isSuccess
+
+            if (databaseReachable) {
+                call.respond(HttpStatusCode.OK, mapOf("status" to "UP", "database" to "UP"))
+            } else {
+                call.respond(
+                    HttpStatusCode.ServiceUnavailable,
+                    mapOf("status" to "DOWN", "database" to "unreachable")
+                )
+            }
+        }
+
         /**
          * this route emit prices via sse method
          */
@@ -81,30 +119,27 @@ fun Application.configureRouting() {
 }
 fun Application.configureExceptions() {
     install(StatusPages) {
+        exception<BadRequestException> { call, throwable ->
+            call.respond(
+                HttpStatusCode.BadRequest,
+                ExceptionResponse(throwable.message ?: "bad request")
+            )
+        }
+
+        exception<NotFoundException> { call, throwable ->
+            call.respond(
+                HttpStatusCode.NotFound,
+                ExceptionResponse(throwable.message ?: "resource not found")
+            )
+        }
+
+        // Catch-all: log the real cause server-side, return a stable 500 to the client.
         exception<Throwable> { call, throwable ->
-            when (throwable) {
-                is BadRequestException -> {
-                    call.respond(
-                        HttpStatusCode.BadRequest,
-                        ExceptionResponse(throwable.message)
-                    )
-                }
-
-                is NotFoundException -> {
-                    call.respond(
-                        HttpStatusCode.BadRequest,
-                        ExceptionResponse(throwable.message)
-                    )
-                }
-
-                is RuntimeException -> {
-                    call.application.log.error(throwable.stackTraceToString())
-                    call.respond(
-                        HttpStatusCode.NotAcceptable,
-                        ExceptionResponse(throwable.message ?: "unknown situation!")
-                    )
-                }
-            }
+            call.application.log.error("Unhandled error while handling ${call.request.local.uri}", throwable)
+            call.respond(
+                HttpStatusCode.InternalServerError,
+                ExceptionResponse("unexpected server error")
+            )
         }
     }
 }
@@ -118,7 +153,7 @@ class BadRequestException(override val message: String) : Throwable()
 class NotFoundException(override val message: String) : Throwable()
 
 fun throwBadRequestEx(message: String): Nothing = throw BadRequestException(message)
-fun throwNotFoundEx(message: String): Nothing = throw BadRequestException(message)
+fun throwNotFoundEx(message: String): Nothing = throw NotFoundException(message)
 private val pricesCache: Cache<String, List<CryptoDto>> = Caffeine.newBuilder()
     .expireAfterWrite(Duration.ofMinutes(1))
     .build()

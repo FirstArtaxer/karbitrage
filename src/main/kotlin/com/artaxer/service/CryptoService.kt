@@ -35,7 +35,7 @@ class CryptoService : EventHandler<ExchangePriceEvent> {
     }
     init {
         transaction(getDatabase()) {
-            SchemaUtils.create(CryptoEntity)
+            SchemaUtils.createMissingTablesAndColumns(CryptoEntity)
         }
     }
 
