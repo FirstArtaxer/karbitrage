@@ -15,6 +15,12 @@ plugins {
 group = "com.artaxer"
 version = "0.0.1"
 
+// Tests always run against the embedded test configuration, regardless of the ambient
+// -Denv / ENV of the machine running the build.
+tasks.withType<org.gradle.api.tasks.testing.Test>().configureEach {
+    systemProperty("env", "test")
+}
+
 application {
     mainClass.set("com.artaxer.ApplicationKt")
 

@@ -1,6 +1,5 @@
 package com.artaxer.service.event
 
-import com.artaxer.service.CryptoService
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
 
@@ -20,10 +19,10 @@ class EventDispatcher {
     }
 }
 
+/**
+ * Handlers are registered by the Koin module (see `koinModule`), so the dispatcher and the
+ * services it calls share one dependency-injection graph and one instance per service.
+ */
 object AppEvent : KoinComponent {
     val eventDispatcher: EventDispatcher by inject()
-
-    init {
-        eventDispatcher.register(ExchangePriceEvent::class.java, CryptoService())
-    }
 }
