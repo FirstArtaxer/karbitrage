@@ -10,7 +10,7 @@ private fun defaultProbers(client: HttpClient): List<VenueProber> = listOf(
     NobitexProber(client),
     WallexProber(client),
     TabdealProber(client),
-    LBankProber(client, System.getenv("L_BANK_API_KEY"), System.getenv("L_BANK_SECRET"))
+    LBankProber(client)
 )
 
 /**
@@ -54,7 +54,7 @@ fun main(args: Array<String>) {
     jsonFile?.let { File(it).writeText(json) }
     CoverageRenderer.toTable(report).lineSequence().forEach { System.err.println(it) }
 
-    val exitCode = if (report.summary.missing == 0 && report.summary.errors == 0) 0 else 1
+    val exitCode = if (report.summary.gaps.isEmpty()) 0 else 1
     client.close()
     exitProcess(exitCode)
 }

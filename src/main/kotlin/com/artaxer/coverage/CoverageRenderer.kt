@@ -20,22 +20,26 @@ object CoverageRenderer {
             val es = report.entries.filter { it.exchange == ex }
             val usable = es.count { it.book.usable }
             val err = es.count { it.book.error != null }
-            appendLine("  $ex: $usable/${es.size} usable, $err error(s)")
-            es.firstOrNull { it.book.error != null }?.let {
-                appendLine("      error: ${it.book.error}")
-            }
+            val halted = es.count { it.book.trading == false && it.book.error == null }
+            val depth = es.count { it.book.depthError != null }
+            val parts = mutableListOf("$usable/${es.size} usable")
+            if (err > 0) parts.add("$err error(s)")
+            if (halted > 0) parts.add("$halted halted")
+            if (depth > 0) parts.add("$depth depth-failed")
+            appendLine("  $ex: " + parts.joinToString(", "))
+            es.firstOrNull { it.book.error != null }?.let { appendLine("      error: ${it.book.error}") }
         }
         appendLine()
-        appendLine("Gaps (${report.summary.gaps.size}):")
-        if (report.summary.gaps.isEmpty()) {
+        val s = report.summary
+        appendLine(
+            "Summary: ${s.present}/${s.expected} usable — ${s.missing} missing, ${s.halted} halted, " +
+                    "${s.depthFailures} depth-failed, ${s.errors} errors"
+        )
+        appendLine("Gaps (${s.gaps.size}):")
+        if (s.gaps.isEmpty()) {
             appendLine("  none")
         } else {
-            report.summary.gaps.forEach { appendLine("  - $it") }
+            s.gaps.forEach { appendLine("  - $it") }
         }
-        appendLine()
-        appendLine(
-            "Summary: ${report.summary.present}/${report.summary.expected} present, " +
-                    "${report.summary.missing} missing, ${report.summary.errors} errors"
-        )
     }
 }

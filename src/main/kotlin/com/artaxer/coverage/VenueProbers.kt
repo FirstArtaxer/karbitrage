@@ -7,12 +7,13 @@ import io.ktor.http.*
 import kotlinx.datetime.Instant
 import kotlinx.serialization.json.*
 import java.math.BigDecimal
-import javax.crypto.Mac
-import javax.crypto.spec.SecretKeySpec
 
 /**
  * Shared probe logic. A venue's native token -> quote mapping is venue-specific, but once the
  * metadata table is normalised the matching, alias handling and optional depth fetch are common.
+ *
+ * [fetchDepth] implementations are expected to THROW on transport/parse/HTTP failure (so the
+ * failure is classified and surfaced) and to return null only for a legitimately empty book.
  */
 abstract class AbstractVenueProber(
     protected val client: HttpClient
@@ -62,13 +63,18 @@ abstract class AbstractVenueProber(
             note = note
         )
         if (depth && supportsDepth && book.bestBid == null && book.bestAsk == null) {
-            fetchDepth(m.nativeSymbol)?.let { d ->
-                book = book.copy(
-                    bestBid = book.bestBid ?: d.bestBid,
-                    bestAsk = book.bestAsk ?: d.bestAsk,
-                    bidLevels = book.bidLevels ?: d.bidLevels,
-                    askLevels = book.askLevels ?: d.askLevels
-                )
+            try {
+                fetchDepth(m.nativeSymbol)?.let { d ->
+                    book = book.copy(
+                        bestBid = book.bestBid ?: d.bestBid,
+                        bestAsk = book.bestAsk ?: d.bestAsk,
+                        bidLevels = book.bidLevels ?: d.bidLevels,
+                        askLevels = book.askLevels ?: d.askLevels
+                    )
+                }
+            } catch (e: Exception) {
+                // A depth failure is reported, not swallowed: an unverified book is not usable.
+                book = book.copy(depthError = classify(e))
             }
         }
         return book
@@ -77,7 +83,6 @@ abstract class AbstractVenueProber(
     protected open suspend fun fetchDepth(nativeSymbol: String): DepthResult? = null
 
     protected fun bestBid(bids: List<String>): String? = bids.maxByOrNull { BigDecimal(it) }
-
     protected fun bestAsk(asks: List<String>): String? = asks.minByOrNull { BigDecimal(it) }
 }
 
@@ -113,14 +118,14 @@ class WallexProber(client: HttpClient) : AbstractVenueProber(client) {
         VenueMarketTable(markets = markets)
     }.getOrElse { VenueMarketTable(error = classify(it)) }
 
-    override suspend fun fetchDepth(nativeSymbol: String): DepthResult? = runCatching {
+    override suspend fun fetchDepth(nativeSymbol: String): DepthResult? {
         val response = client.get("$baseUrl/v1/depth?symbol=$nativeSymbol")
         ensureStatus(response)
-        val r = json(response).get("result")?.jsonObject ?: return@runCatching null
+        val r = json(response).get("result")?.jsonObject ?: return null
         val bids = r.get("bid")?.jsonArray?.mapNotNull { it.jsonObject.str("price") } ?: emptyList()
         val asks = r.get("ask")?.jsonArray?.mapNotNull { it.jsonObject.str("price") } ?: emptyList()
-        DepthResult(bestBid(bids), bestAsk(asks), bids.size, asks.size)
-    }.getOrElse { null }
+        return DepthResult(bestBid(bids), bestAsk(asks), bids.size, asks.size)
+    }
 
     private fun currencyForToken(token: String): QuoteCurrency? = when (token.uppercase()) {
         "TMN" -> QuoteCurrency.TOMAN
@@ -164,65 +169,14 @@ class TabdealProber(client: HttpClient) : AbstractVenueProber(client) {
         VenueMarketTable(markets = markets)
     }.getOrElse { VenueMarketTable(error = classify(it)) }
 
-    override suspend fun fetchDepth(nativeSymbol: String): DepthResult? = runCatching {
+    override suspend fun fetchDepth(nativeSymbol: String): DepthResult? {
         val response = client.get("$baseUrl/r/api/v1/depth?symbol=$nativeSymbol")
         ensureStatus(response)
         val o = coverageJson.parseToJsonElement(response.bodyAsText()).jsonObject
         val bids = o.get("bids")?.jsonArray?.mapNotNull { it.jsonArray?.getOrNull(0)?.jsonPrimitive?.content } ?: emptyList()
         val asks = o.get("asks")?.jsonArray?.mapNotNull { it.jsonArray?.getOrNull(0)?.jsonPrimitive?.content } ?: emptyList()
-        DepthResult(bestBid(bids), bestAsk(asks), bids.size, asks.size)
-    }.getOrElse { null }
-
-    private fun currencyForToken(token: String): QuoteCurrency? = when (token.uppercase()) {
-        "IRT" -> QuoteCurrency.TOMAN
-        "USDT" -> QuoteCurrency.USDT
-        else -> null
+        return DepthResult(bestBid(bids), bestAsk(asks), bids.size, asks.size)
     }
-}
-
-/** Iranian venue. Local currency is listed as IRT (Rial); USDT markets use USDT. */
-class NobitexProber(client: HttpClient) : AbstractVenueProber(client) {
-    override val exchange = "Nobitex"
-    override val host = "api.nobitex.ir"
-    override val supportsDepth = true
-    override fun expectedQuotes() = listOf(QuoteCurrency.TOMAN, QuoteCurrency.USDT)
-
-    override suspend fun load(): VenueMarketTable = runCatching {
-        val response = client.get("$baseUrl/v3/markets")
-        ensureStatus(response)
-        val root = coverageJson.parseToJsonElement(response.bodyAsText())
-        val array = when (root) {
-            is JsonArray -> root
-            is JsonObject -> root.get("data")?.jsonArray ?: JsonArray(emptyList())
-            else -> JsonArray(emptyList())
-        }
-        val markets = array.mapNotNull { m ->
-            val obj = m.jsonObject
-            val id = obj.str("id") ?: return@mapNotNull null
-            val base = obj.str("base_currency") ?: return@mapNotNull null
-            val token = obj.str("quote_currency") ?: return@mapNotNull null
-            val quote = currencyForToken(token) ?: return@mapNotNull null
-            NativeMarket(
-                nativeSymbol = id,
-                base = base,
-                quoteToken = token,
-                quoteCurrency = quote,
-                sourceUnit = token,
-                trading = obj.boolField("enabled")
-            )
-        }
-        VenueMarketTable(markets = markets)
-    }.getOrElse { VenueMarketTable(error = classify(it)) }
-
-    override suspend fun fetchDepth(nativeSymbol: String): DepthResult? = runCatching {
-        val response = client.get("$baseUrl/v3/orderbook/$nativeSymbol")
-        ensureStatus(response)
-        val data = coverageJson.parseToJsonElement(response.bodyAsText()).jsonObject
-            .get("data")?.jsonObject ?: return@runCatching null
-        val bids = data.get("buys")?.jsonArray?.mapNotNull { it.jsonArray?.getOrNull(0)?.jsonPrimitive?.content } ?: emptyList()
-        val asks = data.get("sells")?.jsonArray?.mapNotNull { it.jsonArray?.getOrNull(0)?.jsonPrimitive?.content } ?: emptyList()
-        DepthResult(bestBid(bids), bestAsk(asks), bids.size, asks.size)
-    }.getOrElse { null }
 
     private fun currencyForToken(token: String): QuoteCurrency? = when (token.uppercase()) {
         "IRT" -> QuoteCurrency.TOMAN
@@ -232,100 +186,130 @@ class NobitexProber(client: HttpClient) : AbstractVenueProber(client) {
 }
 
 /**
- * Foreign venue. USDT books only. LBank V3 wraps every request in an envelope and may require an
- * API key pair to compute the signature even for public data; provide L_BANK_API_KEY /
- * L_BANK_SECRET to enable a signed request.
+ * Iranian venue. Market discovery and depth are served by a single public endpoint
+ * `GET /v3/orderbook/all`, which returns every book keyed by its concatenated symbol
+ * (e.g. BTCIRT, BTCUSDT). Toncoin is listed as GRAM. No token is required.
  */
-class LBankProber(
-    client: HttpClient,
-    private val apiKey: String? = null,
-    private val secretKey: String? = null
-) : AbstractVenueProber(client) {
+class NobitexProber(client: HttpClient) : AbstractVenueProber(client) {
+    override val exchange = "Nobitex"
+    override val host = "apiv2.nobitex.ir"
+    override val supportsDepth = true
+    override fun expectedQuotes() = listOf(QuoteCurrency.TOMAN, QuoteCurrency.USDT)
+
+    override suspend fun load(): VenueMarketTable = runCatching {
+        val response = client.get("$baseUrl/v3/orderbook/all")
+        ensureStatus(response)
+        val root = coverageJson.parseToJsonElement(response.bodyAsText()).jsonObject
+        if (root.str("status") != "ok") {
+            return@runCatching VenueMarketTable(error = "nobitex_status_${root.str("status")}")
+        }
+        val markets = root.keys.filter { it != "status" }.mapNotNull { symbol ->
+            splitSymbol(symbol)?.let { (base, token, quote) ->
+                val book = root.getValue(symbol).jsonObject
+                val bids = book.get("bids")?.jsonArray?.mapNotNull { it.jsonArray?.getOrNull(0)?.jsonPrimitive?.content } ?: emptyList()
+                val asks = book.get("asks")?.jsonArray?.mapNotNull { it.jsonArray?.getOrNull(0)?.jsonPrimitive?.content } ?: emptyList()
+                NativeMarket(
+                    nativeSymbol = symbol,
+                    base = base,
+                    quoteToken = token,
+                    quoteCurrency = quote,
+                    sourceUnit = token,
+                    bestBid = bestBid(bids),
+                    bestAsk = bestAsk(asks),
+                    bidLevels = bids.size,
+                    askLevels = asks.size
+                )
+            }
+        }
+        VenueMarketTable(markets = markets)
+    }.getOrElse { VenueMarketTable(error = classify(it)) }
+
+    override suspend fun fetchDepth(nativeSymbol: String): DepthResult? {
+        val response = client.get("$baseUrl/v3/orderbook/$nativeSymbol")
+        ensureStatus(response)
+        val root = coverageJson.parseToJsonElement(response.bodyAsText()).jsonObject
+        val bids = root.get("bids")?.jsonArray?.mapNotNull { it.jsonArray?.getOrNull(0)?.jsonPrimitive?.content } ?: emptyList()
+        val asks = root.get("asks")?.jsonArray?.mapNotNull { it.jsonArray?.getOrNull(0)?.jsonPrimitive?.content } ?: emptyList()
+        return DepthResult(bestBid(bids), bestAsk(asks), bids.size, asks.size)
+    }
+
+    /** Splits a concatenated symbol into (base, quoteToken, quoteCurrency); null for unknown quotes. */
+    private fun splitSymbol(symbol: String): Triple<String, String, QuoteCurrency>? {
+        for (suffix in listOf("USDT", "IRT")) {
+            if (symbol.length > suffix.length && symbol.endsWith(suffix, ignoreCase = true)) {
+                val base = symbol.dropLast(suffix.length)
+                val quote = if (suffix == "USDT") QuoteCurrency.USDT else QuoteCurrency.TOMAN
+                return Triple(base, suffix, quote)
+            }
+        }
+        return null
+    }
+}
+
+/**
+ * Foreign venue, USDT books only. LBank V3 public endpoints require the `ex-timestamp` header in
+ * Unix NANOSECONDS (19 digits); the signature is only required for private endpoints. Success is
+ * signalled by `code == 200`.
+ */
+class LBankProber(client: HttpClient) : AbstractVenueProber(client) {
     override val exchange = "LBank"
     override val host = "openapi.lbank.com"
     override val supportsDepth = true
     override fun expectedQuotes() = listOf(QuoteCurrency.USDT)
 
     override suspend fun load(): VenueMarketTable = runCatching {
-        val response = post("/api/v3/market/symbols", buildJsonObject { })
+        val response = post("/api/v3/market/symbols", buildJsonObject { put("category", "spot") })
         ensureStatus(response)
         val o = coverageJson.parseToJsonElement(response.bodyAsText()).jsonObject
         val code = o.str("code")?.toIntOrNull()
-        if (code != 0) {
-            return@runCatching VenueMarketTable(
-                error = "lbank_code_${code}: ${o.str("message") ?: "unknown"}"
-            )
+        if (code != 200) {
+            return@runCatching VenueMarketTable(error = "lbank_code_${code}: ${o.str("message")}")
         }
-        val data = o.get("data") ?: return@runCatching VenueMarketTable(error = "lbank_no_data")
-        val array = when (data) {
-            is JsonArray -> data
-            is JsonObject -> data.get("symbols")?.jsonArray ?: JsonArray(emptyList())
-            else -> JsonArray(emptyList())
-        }
-        val markets = array.mapNotNull { m ->
+        val list = o.get("data")?.jsonObject?.get("list")?.jsonArray ?: JsonArray(emptyList())
+        val markets = list.mapNotNull { m ->
             val obj = m.jsonObject
-            val symbol = obj.str("symbol") ?: return@mapNotNull null
-            val base = obj.str("baseCcy") ?: return@mapNotNull null
-            val token = obj.str("quoteCcy") ?: return@mapNotNull null
+            val base = obj.str("baseCoin") ?: return@mapNotNull null
+            val token = obj.str("quoteCoin") ?: return@mapNotNull null
             val quote = currencyForToken(token) ?: return@mapNotNull null
             NativeMarket(
-                nativeSymbol = symbol,
+                nativeSymbol = obj.str("symbol") ?: return@mapNotNull null,
                 base = base,
                 quoteToken = token,
                 quoteCurrency = quote,
                 sourceUnit = token,
-                trading = when (obj.str("state")) {
-                    "NORMAL" -> true
-                    "HALTED" -> false
-                    else -> null
-                }
+                trading = obj.str("state")?.let { it == "1" }
             )
         }
         VenueMarketTable(markets = markets)
     }.getOrElse { VenueMarketTable(error = classify(it)) }
 
-    override suspend fun fetchDepth(nativeSymbol: String): DepthResult? = runCatching {
+    override suspend fun fetchDepth(nativeSymbol: String): DepthResult? {
         val response = post(
             "/api/v3/market/depth",
-            buildJsonObject { put("symbol", nativeSymbol) }
+            buildJsonObject {
+                put("category", "spot")
+                put("symbol", nativeSymbol)
+            }
         )
         ensureStatus(response)
         val o = coverageJson.parseToJsonElement(response.bodyAsText()).jsonObject
-        if (o.str("code")?.toIntOrNull() != 0) return@runCatching null
-        val depth = o.get("data")?.jsonObject?.get("depth")?.jsonObject ?: return@runCatching null
-        val bids = depth.get("bids")?.jsonArray?.mapNotNull { it.jsonArray?.getOrNull(0)?.jsonPrimitive?.content } ?: emptyList()
-        val asks = depth.get("asks")?.jsonArray?.mapNotNull { it.jsonArray?.getOrNull(0)?.jsonPrimitive?.content } ?: emptyList()
-        DepthResult(bestBid(bids), bestAsk(asks), bids.size, asks.size)
-    }.getOrElse { null }
-
-    private suspend fun post(path: String, data: JsonObject): HttpResponse = client.post("$baseUrl$path") {
-        contentType(ContentType.Application.Json)
-        setBody(envelope(data))
+        val code = o.str("code")?.toIntOrNull()
+        if (code != 200) throw ApiCodeException(code ?: -1, o.str("message"))
+        val data = o.get("data")?.jsonObject ?: return null
+        val bids = data.get("bids")?.jsonArray?.mapNotNull { it.jsonObject.str("price") } ?: emptyList()
+        val asks = data.get("asks")?.jsonArray?.mapNotNull { it.jsonObject.str("price") } ?: emptyList()
+        return DepthResult(bestBid(bids), bestAsk(asks), bids.size, asks.size)
     }
 
-    private fun envelope(data: JsonObject): String {
-        val body = buildJsonObject {
-            put("category", "spot")
-            put("data", data)
-            put("version", "3")
-            put("timestamp", System.currentTimeMillis())
+    private suspend fun post(path: String, body: JsonObject): HttpResponse =
+        client.post("$baseUrl$path") {
+            contentType(ContentType.Application.Json)
+            header("ex-timestamp", System.currentTimeMillis() * 1_000_000L)
+            setBody(coverageJson.encodeToString(JsonObject.serializer(), body))
         }
-        val signed = if (secretKey != null) {
-            JsonObject(body.toMap() + ("sign" to JsonPrimitive(sign(body, secretKey!!))))
-        } else body
-        return coverageJson.encodeToString(JsonObject.serializer(), signed)
-    }
 
     private fun currencyForToken(token: String): QuoteCurrency? = when (token.uppercase()) {
         "USDT" -> QuoteCurrency.USDT
         else -> null
-    }
-
-    /** Best-effort LBank V3 signature: HMAC-SHA512 over the canonical body, hex, lower-case. */
-    private fun sign(body: JsonObject, secret: String): String {
-        val canonical = body.keys.sorted().joinToString("&") { key -> "$key=${body[key]}" }
-        val mac = Mac.getInstance("HmacSHA512")
-        mac.init(SecretKeySpec(secret.toByteArray(), "HmacSHA512"))
-        return mac.doFinal(canonical.toByteArray()).joinToString("") { "%02x".format(it) }
     }
 }
