@@ -6,12 +6,13 @@ import io.ktor.client.network.sockets.*
 import io.ktor.http.*
 import kotlinx.coroutines.runBlocking
 import kotlinx.datetime.Instant
+import java.net.SocketTimeoutException
 import kotlin.test.*
 
 /**
  * Runs fully offline against recorded fixtures, so CI does not depend on exchange availability.
- * The Wallex and Tabdeal fixtures are real captured responses; Nobitex and LBank use the documented
- * shapes (their exact live schemas are confirmed by the VPS smoke check, not here).
+ * The fixtures are real captured responses (Wallex, Tabdeal, Nobitex `/v3/orderbook/all`, LBank
+ * V3), trimmed to the launch universe plus a couple of distractors.
  */
 class CoverageProbeTest {
 
@@ -32,11 +33,12 @@ class CoverageProbeTest {
                     respond(fixture("tabdeal_depth.json"), HttpStatusCode.OK, jsonHeaders)
                 else
                     respond("""{"asks":[],"bids":[]}""", HttpStatusCode.OK, jsonHeaders)
-            "/v3/markets" -> respond(fixture("nobitex_markets.json"), HttpStatusCode.OK, jsonHeaders)
-            "/v3/orderbook/BTC-IRT" ->
-                respond(fixture("nobitex_depth.json"), HttpStatusCode.OK, jsonHeaders)
+            "/v3/orderbook/all" ->
+                respond(fixture("nobitex_orderbook_all.json"), HttpStatusCode.OK, jsonHeaders)
             "/api/v3/market/symbols" ->
                 respond(fixture("lbank_symbols.json"), HttpStatusCode.OK, jsonHeaders)
+            "/api/v3/market/depth" ->
+                respond(fixture("lbank_depth.json"), HttpStatusCode.OK, jsonHeaders)
             else -> respond("{}", HttpStatusCode.OK, jsonHeaders)
         }
     })
@@ -75,7 +77,23 @@ class CoverageProbeTest {
     }
 
     @Test
-    fun `lbank covers usdt only`() {
+    fun `nobitex discovery via orderbook all resolves TON through GRAM`() {
+        val report = runBlocking {
+            CoverageProbe(listOf(NobitexProber(mockClient())), LAUNCH_COINS).run(false, now)
+        }
+        assertEquals(24, report.entries.size)
+        for (c in LAUNCH_COINS) {
+            assertTrue(entry(report, "Nobitex", c.canonical, QuoteCurrency.TOMAN).book.usable, "missing NOBITEX ${c.canonical}/TOMAN")
+            assertTrue(entry(report, "Nobitex", c.canonical, QuoteCurrency.USDT).book.usable, "missing NOBITEX ${c.canonical}/USDT")
+        }
+        // /v3/orderbook/all already carries the book, so best bid/ask are populated.
+        val btc = entry(report, "Nobitex", "BTC", QuoteCurrency.TOMAN).book
+        assertNotNull(btc.bestBid)
+        assertTrue(btc.bidLevels!! > 0)
+    }
+
+    @Test
+    fun `lbank covers usdt only and resolves TON through GRAM`() {
         val report = runBlocking {
             CoverageProbe(listOf(LBankProber(mockClient())), LAUNCH_COINS).run(true, now)
         }
@@ -83,6 +101,7 @@ class CoverageProbeTest {
         for (c in LAUNCH_COINS) {
             assertTrue(entry(report, "LBank", c.canonical, QuoteCurrency.USDT).book.usable, "missing LBANK ${c.canonical}/USDT")
         }
+        assertTrue(entry(report, "LBank", "TON", QuoteCurrency.USDT).book.nativeBase.equals("GRAM", true), "TON should resolve via the GRAM alias on LBank")
     }
 
     @Test
@@ -117,5 +136,37 @@ class CoverageProbeTest {
         }
         assertEquals(24, report.summary.errors)
         assertTrue(report.entries.all { it.book.error == "connect_timeout" })
+    }
+
+    @Test
+    fun `a halted market is present but not usable`() {
+        val prober = TabdealProber(mockClient())
+        val table = VenueMarketTable(
+            markets = listOf(NativeMarket("BTCIRT", "BTC", "IRT", QuoteCurrency.TOMAN, "IRT", trading = false))
+        )
+        val btc = LAUNCH_COINS.first { it.canonical == "BTC" }
+        val book = runBlocking { prober.probe(table, btc, QuoteCurrency.TOMAN, now, depth = false) }
+        assertTrue(book.present)
+        assertEquals(false, book.trading)
+        assertFalse(book.usable, "a halted market must not count as usable")
+    }
+
+    @Test
+    fun `a depth fetch failure is propagated into the coverage result`() {
+        val client = HttpClient(MockEngine { req ->
+            when (req.url.encodedPath) {
+                "/r/api/v1/exchangeInfo" ->
+                    respond(fixture("tabdeal_exchangeInfo.json"), HttpStatusCode.OK, jsonHeaders)
+                "/r/api/v1/depth" -> throw SocketTimeoutException("depth timeout")
+                else -> respond("{}", HttpStatusCode.OK, jsonHeaders)
+            }
+        })
+        val prober = TabdealProber(client)
+        val table = runBlocking { prober.load() }
+        val btc = LAUNCH_COINS.first { it.canonical == "BTC" }
+        val book = runBlocking { prober.probe(table, btc, QuoteCurrency.TOMAN, now, depth = true) }
+        assertTrue(book.present)
+        assertEquals("socket_timeout", book.depthError)
+        assertFalse(book.usable, "a book we could not read is not usable")
     }
 }

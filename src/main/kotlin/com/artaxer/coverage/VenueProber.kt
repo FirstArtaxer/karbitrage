@@ -15,6 +15,9 @@ import java.net.UnknownHostException
 
 class HttpStatusException(val code: Int) : Exception("http_$code")
 
+/** A venue returned HTTP 200 but an application-level error code (e.g. LBank code != 200). */
+class ApiCodeException(val code: Int, val reason: String?) : Exception("code_$code: ${reason ?: "unknown"}")
+
 /**
  * A single native market as advertised by a venue's market-metadata endpoint, already parsed into
  * a normalised shape. Prices/quantities stay as source strings.
@@ -94,6 +97,7 @@ fun classify(e: Throwable): String = when (e) {
     is SocketTimeoutException -> "socket_timeout"
     is UnknownHostException -> "unreachable"
     is HttpStatusException -> "http_${e.code}"
+    is ApiCodeException -> "code_${e.code}"
     is SerializationException -> "parse_error"
     else -> e::class.java.simpleName.removeSuffix("Exception").lowercase()
 }

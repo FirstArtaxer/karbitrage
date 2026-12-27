@@ -40,10 +40,20 @@ class CoverageProbe(
         val summary = CoverageSummary(
             expected = entries.size,
             present = entries.count { it.book.usable },
-            missing = entries.count { !it.book.present && it.book.error == null },
+            missing = entries.count { it.book.error == null && !it.book.present },
+            halted = entries.count { it.book.error == null && it.book.present && it.book.trading == false },
+            depthFailures = entries.count {
+                it.book.error == null && it.book.present && it.book.trading != false && it.book.depthError != null
+            },
             errors = entries.count { it.book.error != null },
             gaps = entries.filter { !it.book.usable }.map {
-                val reason = it.book.error ?: it.book.note ?: "absent"
+                val reason = when {
+                    it.book.error != null -> it.book.error!!
+                    !it.book.present -> it.book.note ?: "absent"
+                    it.book.trading == false -> "halted"
+                    it.book.depthError != null -> "depth: ${it.book.depthError}"
+                    else -> "unknown"
+                }
                 "${it.coin.canonical}/${it.quote} @ ${it.exchange}: $reason"
             }
         )

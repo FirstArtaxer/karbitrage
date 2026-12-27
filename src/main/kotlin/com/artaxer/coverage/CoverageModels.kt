@@ -47,9 +47,14 @@ data class MarketBook(
     val bestAsk: String? = null,
     val snapshot: Instant,
     val note: String? = null,
-    val error: String? = null
+    val error: String? = null,
+    val depthError: String? = null
 ) {
-    val usable: Boolean get() = present && error == null
+    /**
+     * A market counts as usable only when it exists, loaded without a transport/parse error, is
+     * not explicitly halted, and (when depth was requested) its book was read successfully.
+     */
+    val usable: Boolean get() = present && error == null && depthError == null && trading != false
 }
 
 @Serializable
@@ -65,6 +70,8 @@ data class CoverageSummary(
     val expected: Int,
     val present: Int,
     val missing: Int,
+    val halted: Int,
+    val depthFailures: Int,
     val errors: Int,
     val gaps: List<String>
 )

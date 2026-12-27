@@ -1,21 +1,54 @@
 {
- "code": 0,
- "message": "OK",
+ "code": 200,
+ "message": "Success",
  "data": {
   "symbol": "BTCUSDT",
-  "depth": {
-   "bids": [
-    [
-     "117000",
-     "0.4"
-    ]
-   ],
-   "asks": [
-    [
-     "117100",
-     "0.3"
-    ]
-   ]
-  }
- }
+  "snapshotTime": "1798388222536",
+  "bids": [
+   {
+    "price": "49949.9",
+    "quantity": "34.4561"
+   },
+   {
+    "price": "49949.8",
+    "quantity": "0.81"
+   },
+   {
+    "price": "49949.7",
+    "quantity": "0.8222"
+   },
+   {
+    "price": "49949.6",
+    "quantity": "1.3453"
+   },
+   {
+    "price": "49949.5",
+    "quantity": "1.791"
+   }
+  ],
+  "asks": [
+   {
+    "price": "49950",
+    "quantity": "6.9604"
+   },
+   {
+    "price": "49950.1",
+    "quantity": "0.87"
+   },
+   {
+    "price": "49950.2",
+    "quantity": "1.1233"
+   },
+   {
+    "price": "49950.3",
+    "quantity": "0.8073"
+   },
+   {
+    "price": "49950.4",
+    "quantity": "0.9592"
+   }
+  ],
+  "lastPrice": "49954.9"
+ },
+ "extras": null
 }
