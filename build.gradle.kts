@@ -21,6 +21,14 @@ tasks.withType<org.gradle.api.tasks.testing.Test>().configureEach {
     systemProperty("env", "test")
 }
 
+// Exchange coverage probe (day-1 gate-0). Run live from the VPS: ./gradlew coverageProbe
+tasks.register<JavaExec>("coverageProbe") {
+    group = "application"
+    description = "Probe the required exchanges and emit the market-coverage matrix as JSON"
+    classpath = sourceSets.named("main").get().runtimeClasspath
+    mainClass.set("com.artaxer.coverage.CoverageProbeMainKt")
+}
+
 application {
     mainClass.set("com.artaxer.ApplicationKt")
 
@@ -60,4 +68,5 @@ dependencies {
     testImplementation("io.ktor:ktor-server-tests-jvm")
     testImplementation("org.jetbrains.kotlin:kotlin-test-junit:$kotlin_version")
     testImplementation("io.mockk:mockk:1.13.11")
+    testImplementation("io.ktor:ktor-client-mock:$ktor_version")
 }
