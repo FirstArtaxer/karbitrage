@@ -15,6 +15,13 @@ plugins {
 group = "com.artaxer"
 version = "0.0.1"
 
+kotlin { jvmToolchain(17) }
+
+tasks.withType<com.github.jengelman.gradle.plugins.shadow.tasks.ShadowJar>().configureEach {
+    mergeServiceFiles()
+    filesMatching("META-INF/services/**") { duplicatesStrategy = DuplicatesStrategy.INCLUDE }
+}
+
 // Tests always run against the embedded test configuration, regardless of the ambient
 // -Denv / ENV of the machine running the build.
 tasks.withType<org.gradle.api.tasks.testing.Test>().configureEach {
@@ -40,7 +47,26 @@ repositories {
     mavenCentral()
 }
 
+// PostgreSQL checks are explicit and fail if Docker is unavailable; they never silently skip.
+tasks.test {
+    exclude("**/PostgresStorageTest*")
+}
+tasks.register<Test>("postgresTest") {
+    group = "verification"
+    description = "Run migration and repository integration tests against real PostgreSQL (Docker required)"
+    testClassesDirs = sourceSets.test.get().output.classesDirs
+    classpath = sourceSets.test.get().runtimeClasspath
+    include("**/PostgresStorageTest*")
+    val jar = tasks.named<com.github.jengelman.gradle.plugins.shadow.tasks.ShadowJar>("shadowJar")
+    dependsOn(jar)
+    systemProperty("karbitrage.testJar", jar.get().archiveFile.get().asFile.absolutePath)
+    shouldRunAfter(tasks.test)
+}
+
 dependencies {
+    implementation("com.zaxxer:HikariCP:7.0.2")
+    implementation("org.flywaydb:flyway-core:11.20.2")
+    implementation("org.flywaydb:flyway-database-postgresql:11.20.2")
     implementation("io.arrow-kt:arrow-core:$arrow_version")
     implementation("io.arrow-kt:arrow-fx-coroutines:$arrow_version")
     implementation("io.arrow-kt:arrow-resilience:$arrow_version")
@@ -69,4 +95,5 @@ dependencies {
     testImplementation("org.jetbrains.kotlin:kotlin-test-junit:$kotlin_version")
     testImplementation("io.mockk:mockk:1.13.11")
     testImplementation("io.ktor:ktor-client-mock:$ktor_version")
+    testImplementation("org.testcontainers:postgresql:1.21.4")
 }

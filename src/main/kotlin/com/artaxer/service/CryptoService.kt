@@ -1,17 +1,19 @@
 package com.artaxer.service
 
-import com.artaxer.getDatabase
+import com.artaxer.AppDatabase
+import com.artaxer.market.Decimal
+import com.artaxer.market.HistoryPage
+import com.artaxer.persistence.PriceObservation
+import com.artaxer.persistence.PriceRepository
 import com.artaxer.service.event.EventHandler
 import com.artaxer.service.event.ExchangePriceEvent
 import io.ktor.util.logging.*
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.withContext
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.serializers.LocalDateTimeIso8601Serializer
 import kotlinx.serialization.Serializable
-import org.jetbrains.exposed.sql.*
-import org.jetbrains.exposed.sql.kotlin.datetime.datetime
-import org.jetbrains.exposed.sql.transactions.experimental.newSuspendedTransaction
-import org.jetbrains.exposed.sql.transactions.transaction
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
@@ -24,114 +26,46 @@ data class CryptoDto(
     val dateTime: LocalDateTime
 )
 
-class CryptoService : EventHandler<ExchangePriceEvent> {
+data class PriceHistoryPage(val prices: List<CryptoDto>, val nextCursor: Long?)
+
+/** Last-trade observations; order books use MarketRepository separately. */
+class CryptoService(
+    private val prices: PriceRepository = PriceRepository(AppDatabase.dataSource)
+) : EventHandler<ExchangePriceEvent> {
     private val logger = KtorSimpleLogger("com.artaxer.service.CryptoService")
-    object CryptoEntity : Table() {
-        val id = integer("id").autoIncrement()
-        val exchange = varchar("exchange", length = 100)
-        val prices = varchar("price", length = 255)
-        val dateTime = datetime("dateTime")
-        override var primaryKey = PrimaryKey(id)
-    }
-    init {
-        transaction(getDatabase()) {
-            SchemaUtils.createMissingTablesAndColumns(CryptoEntity)
-        }
+
+    suspend fun getPricesHistory(
+        fromDateTime: LocalDateTime, toDateTime: LocalDateTime, symbol: String,
+        limit: Int = 100, before: Long? = null
+    ): PriceHistoryPage = withContext(Dispatchers.IO) {
+        val page = prices.history(fromDateTime, toDateTime, symbol, HistoryPage(before, limit))
+        PriceHistoryPage(page.prices.map { it.toDto() }, page.nextCursor)
     }
 
-    private suspend fun <T> dbQuery(block: suspend () -> T): T =
-        newSuspendedTransaction(Dispatchers.IO) { block() }
-
-    suspend fun getPricesHistory(fromDateTime: LocalDateTime,toDateTime:LocalDateTime,symbol: String): List<CryptoDto> {
-        return dbQuery {
-            CryptoEntity.select { CryptoEntity.dateTime greaterEq fromDateTime and(CryptoEntity.dateTime lessEq toDateTime) }
-                .flatMap {
-                    toCryptoDtoList(
-                        exchangeName = it[CryptoEntity.exchange],
-                        rawPrices = it[CryptoEntity.prices],
-                        dateTime = it[CryptoEntity.dateTime],
-                        symbol = symbol
-                    )
-                }
-        }
+    suspend fun getLatestPrices(): List<CryptoDto> = withContext(Dispatchers.IO) {
+        prices.latest().map { it.toDto() }
     }
-    suspend fun getLatestPrices(): List<CryptoDto> {
-        return dbQuery {
-            val subQuery = CryptoEntity
-                .slice(CryptoEntity.exchange, CryptoEntity.dateTime.max().alias("maxDateTime"))
-                .selectAll()
-                .groupBy(CryptoEntity.exchange)
-                .alias("latestPrices")
 
-            // Alias fields for easier reference
-            val subQueryExchange = subQuery[CryptoEntity.exchange]
-            val subQueryMaxDateTime = subQuery[CryptoEntity.dateTime.max().alias("maxDateTime")]
-
-            // Perform a join between the original table and the subquery to get the latest prices
-            CryptoEntity
-                .join(
-                    subQuery, JoinType.INNER,
-                    onColumn = CryptoEntity.exchange,
-                    otherColumn = subQueryExchange
-                )
-                .select { CryptoEntity.exchange eq subQueryExchange and (CryptoEntity.dateTime eq subQueryMaxDateTime) }
-                .flatMap {
-                    toCryptoDtoList(
-                        exchangeName = it[CryptoEntity.exchange],
-                        rawPrices = it[CryptoEntity.prices],
-                        dateTime = it[CryptoEntity.dateTime]
-                    )
-                }
-        }
-    }
-    private fun toCryptoDtoList(
-        exchangeName: String,
-        rawPrices: String,
-        dateTime: LocalDateTime,
-        symbol: String? = null
-    ): List<CryptoDto> {
-        return rawPrices.split(",")
-            .filter { pricePerSymbol ->
-                symbol?.let {
-                    pricePerSymbol.lowercase().startsWith(it.lowercase())
-                } ?: true
-            }
-            .map {
-                val codeAndPrice = it.split("=")
-                CryptoDto(
-                    symbol = codeAndPrice.first(),
-                    price = codeAndPrice.last().toDouble(),
-                    exchange = exchangeName,
-                    dateTime = dateTime.truncateToMinute()
-                )
-            }
-    }
     override suspend fun handle(event: ExchangePriceEvent) {
-        runCatching {
-            dbQuery {
-                CryptoEntity.insert {
-                    it[exchange] = event.name
-                    it[prices] = event.prices.parseToString()
-                    it[dateTime] = event.dateTime
-                }[CryptoEntity.id]
+        try {
+            // Transitional adapters supply Double. Precision already lost there cannot be recovered;
+            // the new market-domain/adapter path accepts exact source strings instead.
+            withContext(Dispatchers.IO) {
+                prices.save(event.name, event.prices.mapValues { Decimal.of(it.value.toBigDecimal()) }, event.dateTime)
             }
             logger.info("${event.name} saved!")
-
-            /**
-             * produce prices for live data via sse
-             */
-            toCryptoDtoList(
-                exchangeName = event.name,
-                rawPrices = event.prices.parseToString(),
-                dateTime = event.dateTime
-            )
-                .forEach {
-                    PriceBroker.produce(it)
-                }
-        }.onFailure {
-            logger.info("${event.name} cannot saved! - ${it.stackTraceToString()}")
+            event.prices.forEach { (symbol, price) ->
+                PriceBroker.produce(CryptoDto(symbol, price, event.name, event.dateTime.truncateToMinute()))
+            }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            logger.error("${event.name} could not be saved", e)
         }
     }
+
+    private fun PriceObservation.toDto() =
+        CryptoDto(symbol, price.value.toDouble(), exchange, dateTime.truncateToMinute())
 }
 
 /**

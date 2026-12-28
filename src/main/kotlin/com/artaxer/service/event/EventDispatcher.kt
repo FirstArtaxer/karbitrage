@@ -24,5 +24,5 @@ class EventDispatcher {
  * services it calls share one dependency-injection graph and one instance per service.
  */
 object AppEvent : KoinComponent {
-    val eventDispatcher: EventDispatcher by inject()
+    val eventDispatcher: EventDispatcher get() = getKoin().get()
 }

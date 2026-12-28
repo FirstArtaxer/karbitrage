@@ -8,8 +8,9 @@ import io.ktor.util.logging.*
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import kotlinx.datetime.toKotlinLocalDateTime
-import java.time.LocalDateTime
+import kotlinx.datetime.Clock
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toLocalDateTime
 import kotlin.reflect.full.createInstance
 import kotlin.time.measureTimedValue
 
@@ -40,7 +41,7 @@ class DataProviderService(private val priceService: PriceService) {
         CoroutineScope(context = context).launch {
             while (true) {
                 delay(60000)
-                val dateTime = LocalDateTime.now().toKotlinLocalDateTime()
+                val dateTime = Clock.System.now().toLocalDateTime(TimeZone.UTC)
                 exchangesWithFunctions.forEach { exchange ->
                     launch(context) {
                         runCatching {
