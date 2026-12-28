@@ -15,6 +15,7 @@ import io.ktor.utils.io.*
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.datetime.toLocalDateTime
+import kotlinx.datetime.toJavaLocalDateTime
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
@@ -78,25 +79,24 @@ fun Application.configureRouting() {
         }
         get("cryptos/prices") {
             val fromDateTime =
-                call.parameters["from"]?.toLocalDateTime() ?: throwBadRequestEx("from parameter should be filled")
+                parseHistoryDate(call.parameters["from"], "from")
             val toDateTime =
-                call.parameters["to"]?.toLocalDateTime() ?: throwBadRequestEx("to parameter should be filled")
+                parseHistoryDate(call.parameters["to"], "to")
             val symbol = call.parameters["symbol"] ?: throwBadRequestEx("symbol parameter should be filled")
-            val withMargins = call.parameters["withMargins"]
-            val cacheKey = "$symbol-$fromDateTime-$toDateTime"
-            val cachedPrices = pricesCache.getIfPresent(cacheKey)
-            val prices = if (cachedPrices == null) {
-                val dbPrices = cryptoService.getPricesHistory(
-                    fromDateTime = fromDateTime,
-                    toDateTime = toDateTime,
-                    symbol = symbol
-                )
-                pricesCache.put(cacheKey, dbPrices)
-                dbPrices
-            } else
-                cachedPrices
-
-            val result = withMargins?.let { prices.addCryptoMarginDto() } ?: prices
+            if (!symbol.matches(Regex("[A-Za-z0-9]{1,32}"))) throwBadRequestEx("invalid symbol")
+            if (fromDateTime > toDateTime || Duration.between(fromDateTime.toJavaLocalDateTime(), toDateTime.toJavaLocalDateTime()) > Duration.ofDays(31)) {
+                throwBadRequestEx("history range must be ordered and at most 31 days")
+            }
+            val limit = call.parameters["limit"]?.let { it.toIntOrNull() ?: throwBadRequestEx("invalid limit") } ?: 100
+            if (limit !in 1..500) throwBadRequestEx("limit must be between 1 and 500")
+            val before = call.parameters["before"]?.let { it.toLongOrNull() ?: throwBadRequestEx("invalid cursor") }
+            if (before != null && before <= 0) throwBadRequestEx("cursor must be positive")
+            val withMargins = call.parameters["withMargins"]?.let {
+                it.toBooleanStrictOrNull() ?: throwBadRequestEx("withMargins must be true or false")
+            } ?: false
+            val page = cryptoService.getPricesHistory(fromDateTime, toDateTime, symbol, limit, before)
+            page.nextCursor?.let { call.response.headers.append("X-Next-Cursor", it.toString()) }
+            val result = if (withMargins) page.prices.addCryptoMarginDto() else page.prices
             call.respond(HttpStatusCode.OK, result)
         }
         get("cryptos/last-prices") {
@@ -117,6 +117,14 @@ fun Application.configureRouting() {
         }
     }
 }
+
+private fun parseHistoryDate(raw: String?, name: String): kotlinx.datetime.LocalDateTime {
+    if (raw == null) throwBadRequestEx("$name parameter should be filled")
+    return try { raw.toLocalDateTime() } catch (_: IllegalArgumentException) {
+        throwBadRequestEx("invalid $name timestamp")
+    }
+}
+
 fun Application.configureExceptions() {
     install(StatusPages) {
         exception<BadRequestException> { call, throwable ->

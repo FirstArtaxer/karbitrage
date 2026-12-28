@@ -2,6 +2,7 @@ package com.artaxer
 
 import com.artaxer.route.configureExceptions
 import com.artaxer.route.configureRouting
+import com.artaxer.persistence.DatabaseRuntime
 import com.artaxer.service.CryptoService
 import com.artaxer.service.DataProviderService
 import com.artaxer.service.PriceExtractor
@@ -41,8 +42,11 @@ data class DatabaseConfig(
     val url: String,
     val user: String,
     val password: String,
-    val driver: String
-)
+    val driver: String,
+    val maximumPoolSize: Int = 5
+) {
+    init { require(maximumPoolSize in 1..20) { "Database pool must have 1–20 connections" } }
+}
 
 object AppConfig {
     /**
@@ -126,19 +130,16 @@ object AppConfig {
 }
 
 /**
- * Single shared [Database] handle. Exposed pools are expensive and not meant to be created per
- * call, so the connection target is established lazily exactly once.
+ * One bounded pool for the application. Migrations complete before any handle is returned.
  */
 object AppDatabase {
-    val instance: Database by lazy {
-        val config = AppConfig.database
-        Database.connect(
-            url = config.url,
-            user = config.user,
-            driver = config.driver,
-            password = config.password
-        )
+    @Volatile private var runtime: DatabaseRuntime? = null
+    private fun current(): DatabaseRuntime = runtime ?: synchronized(this) {
+        runtime ?: DatabaseRuntime.open(AppConfig.database).also { runtime = it }
     }
+    val instance: Database get() = current().database
+    val dataSource get() = current().dataSource
+    fun close() = synchronized(this) { runtime?.close(); runtime = null }
 }
 
 fun getDatabase(): Database = AppDatabase.instance
@@ -153,12 +154,14 @@ fun Application.module() {
     logStartupConfiguration()
     // Fail fast on an unusable configuration instead of failing on the first database access.
     AppConfig.database
+    AppDatabase.instance
+    environment.monitor.subscribe(ApplicationStopped) { AppDatabase.close() }
     configureKoin()
     configureSerialization()
     configureRouting()
     configureExceptions()
     rateLimit()
-    initDataProvider()
+    if (AppConfig.environment != "test") initDataProvider()
 }
 
 private val startupLogger = KtorSimpleLogger("com.artaxer.Application")
