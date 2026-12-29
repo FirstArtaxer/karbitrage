@@ -4,15 +4,9 @@ import com.artaxer.route.configureExceptions
 import com.artaxer.route.configureRouting
 import com.artaxer.persistence.DatabaseRuntime
 import com.artaxer.service.CryptoService
-import com.artaxer.service.DataProviderService
-import com.artaxer.service.PriceExtractor
-import com.artaxer.service.PriceService
 import com.artaxer.service.event.ExchangePriceEvent
 import com.artaxer.service.event.EventDispatcher
-import com.artaxer.service.exchange.NobitexExchange
 import com.typesafe.config.ConfigFactory
-import io.github.classgraph.ClassGraph
-import io.github.classgraph.ClassInfoList
 import io.ktor.serialization.kotlinx.json.*
 import io.ktor.server.application.*
 import io.ktor.server.config.*
@@ -26,7 +20,6 @@ import io.ktor.util.logging.*
 import kotlinx.coroutines.asCoroutineDispatcher
 import org.jetbrains.exposed.sql.Database
 import org.koin.dsl.module
-import org.koin.ktor.ext.inject
 import org.koin.ktor.plugin.Koin
 import java.util.concurrent.Executors
 import kotlin.time.Duration.Companion.seconds
@@ -161,7 +154,6 @@ fun Application.module() {
     configureRouting()
     configureExceptions()
     rateLimit()
-    if (AppConfig.environment != "test") initDataProvider()
 }
 
 private val startupLogger = KtorSimpleLogger("com.artaxer.Application")
@@ -206,7 +198,6 @@ fun Application.rateLimit() {
 
 val koinModule = module {
     single { CryptoService() }
-    single { PriceService() }
     single {
         // The single CryptoService instance is shared by the read path (routes) and the
         // write path (event handling), so only one schema bootstrap and one DI graph exist.
@@ -214,13 +205,6 @@ val koinModule = module {
             register(ExchangePriceEvent::class.java, get<CryptoService>())
         }
     }
-    single { DataProviderService(get()) }
-    single { NobitexExchange() }
-}
-
-fun Application.initDataProvider() {
-    val dataProviderService: DataProviderService by inject()
-    dataProviderService.fetchAndSaveData()
 }
 
 fun Application.configureSerialization() {
@@ -238,9 +222,3 @@ fun Application.configureKoin() {
 }
 
 val context = Executors.newFixedThreadPool(50).asCoroutineDispatcher()
-object ReflectionHelper {
-    private val graphData =
-        ClassGraph().enableAllInfo().acceptPackages("com.artaxer.service.exchange").scan()
-    val exchanges: ClassInfoList =
-        graphData.allClasses.filter { it.superclass?.name?.endsWith(PriceExtractor::class.java.simpleName) ?: false }
-}

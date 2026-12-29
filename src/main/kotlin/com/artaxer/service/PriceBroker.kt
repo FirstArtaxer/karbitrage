@@ -1,6 +1,6 @@
 package com.artaxer.service
 
-import com.artaxer.ReflectionHelper
+import com.artaxer.exchange.ExchangeAdapters
 import com.artaxer.context
 import io.ktor.util.logging.*
 import kotlinx.coroutines.CoroutineScope
@@ -12,7 +12,7 @@ import kotlinx.coroutines.launch
 object PriceBroker {
     private val logger = KtorSimpleLogger("com.artaxer.service.PriceBroker")
     // replay size is equal to size of all prices that extracted each minute
-    private val replaySize = CryptoCode.entries.size * ReflectionHelper.exchanges.size
+    private val replaySize = CryptoCode.entries.size * ExchangeAdapters.enabled.size
     private val _priceFlow = MutableSharedFlow<CryptoDto>(replay = replaySize)
     val priceFlow: SharedFlow<CryptoDto> get() = _priceFlow.asSharedFlow()
     fun produce(message: CryptoDto) {
