@@ -90,10 +90,17 @@ dependencies {
     implementation("io.ktor:ktor-client-core:$ktor_version")
     implementation("io.ktor:ktor-client-cio:$ktor_version")
     implementation("com.github.ben-manes.caffeine:caffeine:3.1.8")
-    implementation("io.github.classgraph:classgraph:4.8.154")
     testImplementation("io.ktor:ktor-server-tests-jvm")
     testImplementation("org.jetbrains.kotlin:kotlin-test-junit:$kotlin_version")
     testImplementation("io.mockk:mockk:1.13.11")
     testImplementation("io.ktor:ktor-client-mock:$ktor_version")
     testImplementation("org.testcontainers:postgresql:1.21.4")
+}
+
+// Explicit invocation only; never part of tests, startup or CI.
+tasks.register<JavaExec>("depthSmoke") {
+    group = "application"
+    description = "Read-only official depth smoke check for all 87 required books using certified configuration"
+    classpath = sourceSets.named("main").get().runtimeClasspath
+    mainClass.set("com.artaxer.exchange.DepthSmokeMainKt")
 }

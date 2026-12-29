@@ -2,7 +2,7 @@ package com.artaxer.route
 
 import com.artaxer.AppConfig
 import com.artaxer.AppDatabase
-import com.artaxer.ReflectionHelper
+import com.artaxer.exchange.ExchangeAdapters
 import com.artaxer.service.*
 import com.github.benmanes.caffeine.cache.Cache
 import com.github.benmanes.caffeine.cache.Caffeine
@@ -113,7 +113,7 @@ fun Application.configureRouting() {
             call.respond(HttpStatusCode.OK, CryptoCode.entries.map { it.name })
         }
         get("exchanges") {
-            call.respond(HttpStatusCode.OK, ReflectionHelper.exchanges.map { it.simpleName })
+            call.respond(HttpStatusCode.OK, ExchangeAdapters.enabled.map { it.name })
         }
     }
 }

@@ -49,6 +49,15 @@ class EndToEndTest {
     }
 
     @Test
+    fun `exchange endpoint exposes only the launch allowlist`() = testApplication {
+        application { module() }
+        val response = client.get("exchanges")
+        assertEquals(HttpStatusCode.OK, response.status)
+        assertEquals(listOf("NOBITEX", "WALLEX", "TABDEAL", "LBANK"),
+            Json.decodeFromString<List<String>>(response.bodyAsText()))
+    }
+
+    @Test
     fun `last prices test`() = testApplication {
         application {
             module()

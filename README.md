@@ -2,7 +2,7 @@
 
 Karbitrage is a Kotlin/Ktor backend for finding spot arbitrage opportunities between Iranian exchanges and LBank. The backend is being built before the UI.
 
-Current stage: exchange coverage validation and the decimal/PostgreSQL storage foundation. The profit engine, production ingestion, and operational deployment are later steps. The existing last-price API provides reference observations; executable arbitrage will use order books, fees, depth, inventory assumptions, and freshness.
+Current stage: official four-venue REST depth adapters and the decimal/PostgreSQL storage foundation. The profit engine, production ingestion, and operational deployment are later steps. The existing last-price API provides reference observations; executable arbitrage will use order books, fees, depth, inventory assumptions, and freshness.
 
 ## Launch scope
 
@@ -12,7 +12,7 @@ Current stage: exchange coverage validation and the decimal/PostgreSQL storage f
 - Native TOMAN and USDT markets on the Iranian venues; USDT markets on LBank.
 - Target coverage: 84 coin books plus three USDT/TOMAN conversion books. Each listing and asset identity must be verified; configured coverage is not proof of available liquidity.
 
-The prototype collector still uses its original last-price adapters. Replacing it with the certified four-venue depth registry is the next ingestion step. The standalone coverage probe already targets the four required venues.
+The old last-price collectors and reflection discovery have been removed. The explicit depth registry contains Nobitex, Wallex, Tabdeal and LBank only. Automatic collection is stopped until the Day 4 ingestion lifecycle is implemented; reference-price endpoints serve existing stored observations. Offline fixture coverage does not certify live availability.
 
 ## Prerequisites
 
@@ -96,7 +96,7 @@ The current probe checks the 84 coin-market entries. The three conversion-book c
 
 - `GET /health`: process liveness, independent of the database.
 - `GET /ready`: database availability.
-- `GET /symbols`, `GET /exchanges`: prototype collector metadata.
+- `GET /symbols`, `GET /exchanges`: twelve launch symbols and the explicit four-venue allowlist.
 - `GET /cryptos/last-prices`: latest reference observations.
 - `GET /cryptos/prices?symbol=BTC&from=2026-12-28T00:00&to=2026-12-29T00:00&limit=100`: bounded history.
 - `GET /cryptos/prices/live?symbol=BTC`: existing reference-price stream.
